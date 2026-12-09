@@ -1,0 +1,190 @@
+﻿namespace KF3Optimizer.Models;
+
+public static class TweakText
+{
+    public static string Name(string key) => KF3Optimizer.Services.L.Current == KF3Optimizer.Services.AppLanguage.EN
+        ? (EN_Names.TryGetValue(key, out var en) ? en : (ES_Names.TryGetValue(key, out var es) ? es : key))
+        : (ES_Names.TryGetValue(key, out var es2) ? es2 : (EN_Names.TryGetValue(key, out var en2) ? en2 : key));
+
+    public static string Description(string key) => KF3Optimizer.Services.L.Current == KF3Optimizer.Services.AppLanguage.EN
+        ? (EN_Desc.TryGetValue(key, out var en) ? en : (ES_Desc.TryGetValue(key, out var es) ? es : ""))
+        : (ES_Desc.TryGetValue(key, out var es2) ? es2 : (EN_Desc.TryGetValue(key, out var en2) ? en2 : ""));
+
+    public static string Category(string categoryEs)
+    {
+        if (KF3Optimizer.Services.L.Current != KF3Optimizer.Services.AppLanguage.EN) return categoryEs;
+        return categoryEs switch
+        {
+            "Calidad (Scalability)" => "Quality (Scalability)",
+            "Rendimiento" => "Performance",
+            "Post-proceso" => "Post-processing",
+            "Efectos" => "Effects",
+            "Sombras" => "Shadows",
+            "Reflejos/GI" => "Reflections/GI",
+            "Calidad" => "Quality",
+            "Streaming/Stutter" => "Streaming/Stutter",
+            "CPU/Latencia" => "CPU/Latency",
+            _ => categoryEs
+        };
+    }
+
+    private static readonly Dictionary<string, string> ES_Names = new()
+    {
+        ["sg.ShadowQuality"] = "Sombras",
+        ["sg.GlobalIlluminationQuality"] = "Iluminación global (Lumen/GI)",
+        ["sg.ReflectionQuality"] = "Reflejos",
+        ["sg.PostProcessQuality"] = "Post-procesado",
+        ["sg.TextureQuality"] = "Texturas",
+        ["sg.EffectsQuality"] = "Efectos (partículas)",
+        ["sg.FoliageQuality"] = "Follaje",
+        ["sg.ShadingQuality"] = "Calidad de sombreado",
+        ["sg.ViewDistanceQuality"] = "Distancia de visión",
+        ["gus.bUseDynamicResolution"] = "Resolución dinámica",
+        ["gus.FrameRateLimit"] = "Límite de FPS (0 = sin límite)",
+        ["eng.r.MotionBlurQuality"] = "Motion Blur",
+        ["eng.r.DepthOfFieldQuality"] = "Profundidad de campo (DOF)",
+        ["eng.r.LensFlareQuality"] = "Lens Flare",
+        ["eng.r.SceneColorFringeQuality"] = "Aberración cromática",
+        ["eng.r.FilmGrain"] = "Film Grain",
+        ["eng.r.Tonemapper.GrainQuantization"] = "Grain Quantization",
+        ["eng.r.BloomQuality"] = "Bloom",
+        ["eng.r.VolumetricFog"] = "Niebla volumétrica",
+        ["eng.r.VolumetricCloud"] = "Nubes volumétricas",
+        ["eng.r.DisableDistortion"] = "Desactivar distorsión",
+        ["eng.r.Fog"] = "Niebla simple",
+        ["eng.r.ContactShadows"] = "Contact Shadows",
+        ["eng.r.Shadow.MaxResolution"] = "Resolución máxima de sombras",
+        ["eng.r.Shadow.CSM.MaxCascades"] = "Cascadas de sombras (CSM)",
+        ["eng.r.Shadow.DistanceScale"] = "Escala distancia sombras",
+        ["eng.r.SSR.Quality"] = "SSR (reflejos en pantalla)",
+        ["eng.r.AmbientOcclusionLevels"] = "Ambient Occlusion",
+        ["eng.r.SSS.Scale"] = "Subsurface Scattering Scale",
+        ["eng.r.SSS.SampleSet"] = "SSS Sample Set",
+        ["eng.r.Streaming.LimitPoolSizeToVRAM"] = "Limitar pool de streaming a VRAM",
+        ["eng.r.Streaming.PoolSize"] = "Pool de streaming de texturas (MB)",
+        ["eng.r.Streaming.MipBias"] = "Mip Bias (texturas más agresivas)",
+        ["eng.r.OneFrameThreadLag"] = "One Frame Thread Lag",
+        ["eng.r.FinishCurrentFrame"] = "Finish Current Frame",
+        ["eng.r.MaxAnisotropy"] = "Filtrado anisotrópico",
+    };
+
+    private static readonly Dictionary<string, string> EN_Names = new()
+    {
+        ["sg.ShadowQuality"] = "Shadows",
+        ["sg.GlobalIlluminationQuality"] = "Global Illumination (Lumen/GI)",
+        ["sg.ReflectionQuality"] = "Reflections",
+        ["sg.PostProcessQuality"] = "Post-processing",
+        ["sg.TextureQuality"] = "Textures",
+        ["sg.EffectsQuality"] = "Effects (particles)",
+        ["sg.FoliageQuality"] = "Foliage",
+        ["sg.ShadingQuality"] = "Shading quality",
+        ["sg.ViewDistanceQuality"] = "View distance",
+        ["gus.bUseDynamicResolution"] = "Dynamic resolution",
+        ["gus.FrameRateLimit"] = "FPS limit (0 = unlimited)",
+        ["eng.r.MotionBlurQuality"] = "Motion Blur",
+        ["eng.r.DepthOfFieldQuality"] = "Depth of Field (DOF)",
+        ["eng.r.LensFlareQuality"] = "Lens Flare",
+        ["eng.r.SceneColorFringeQuality"] = "Chromatic aberration",
+        ["eng.r.FilmGrain"] = "Film Grain",
+        ["eng.r.Tonemapper.GrainQuantization"] = "Grain Quantization",
+        ["eng.r.BloomQuality"] = "Bloom",
+        ["eng.r.VolumetricFog"] = "Volumetric fog",
+        ["eng.r.VolumetricCloud"] = "Volumetric clouds",
+        ["eng.r.DisableDistortion"] = "Disable distortion",
+        ["eng.r.Fog"] = "Simple fog",
+        ["eng.r.ContactShadows"] = "Contact Shadows",
+        ["eng.r.Shadow.MaxResolution"] = "Max shadow resolution",
+        ["eng.r.Shadow.CSM.MaxCascades"] = "Shadow cascades (CSM)",
+        ["eng.r.Shadow.DistanceScale"] = "Shadow distance scale",
+        ["eng.r.SSR.Quality"] = "SSR (screen-space reflections)",
+        ["eng.r.AmbientOcclusionLevels"] = "Ambient Occlusion",
+        ["eng.r.SSS.Scale"] = "Subsurface Scattering Scale",
+        ["eng.r.SSS.SampleSet"] = "SSS Sample Set",
+        ["eng.r.Streaming.LimitPoolSizeToVRAM"] = "Limit streaming pool to VRAM",
+        ["eng.r.Streaming.PoolSize"] = "Texture streaming pool (MB)",
+        ["eng.r.Streaming.MipBias"] = "Mip Bias (more aggressive textures)",
+        ["eng.r.OneFrameThreadLag"] = "One Frame Thread Lag",
+        ["eng.r.FinishCurrentFrame"] = "Finish Current Frame",
+        ["eng.r.MaxAnisotropy"] = "Anisotropic filtering",
+    };
+
+    private static readonly Dictionary<string, string> ES_Desc = new()
+    {
+        ["sg.ShadowQuality"] = "Calidad de sombras dinámicas. Impacto alto en GPU.",
+        ["sg.GlobalIlluminationQuality"] = "Calidad de iluminación global. Impacto alto en GPU/CPU.",
+        ["sg.ReflectionQuality"] = "Calidad de reflejos. Impacto medio/alto.",
+        ["sg.PostProcessQuality"] = "Efectos de post-proceso (motion blur, DOF, etc. según motor).",
+        ["sg.TextureQuality"] = "Calidad de texturas. Bajar ahorra VRAM pero puede verse borroso.",
+        ["sg.EffectsQuality"] = "Calidad de partículas/efectos. Impacto en GPU y claridad visual.",
+        ["sg.FoliageQuality"] = "Densidad/calidad de follaje. Suele afectar poco en KF3 pero ayuda.",
+        ["sg.ShadingQuality"] = "Calidad de materiales/shading.",
+        ["sg.ViewDistanceQuality"] = "Distancia de dibujado. NO se recomienda bajar mucho (puede ocultar enemigos a lo lejos).",
+        ["gus.bUseDynamicResolution"] = "Permite que el juego baje la resolución automáticamente para mantener FPS.",
+        ["gus.FrameRateLimit"] = "Limita FPS para estabilidad. Usa 0 para sin límite, o un valor cercano a tu monitor.",
+        ["eng.r.MotionBlurQuality"] = "Desactiva el desenfoque por movimiento (más claridad, menos costo). (Engine.ini [SystemSettings])",
+        ["eng.r.DepthOfFieldQuality"] = "Desactiva el blur de profundidad de campo. (Engine.ini [SystemSettings])",
+        ["eng.r.LensFlareQuality"] = "Desactiva destellos de lente. (Engine.ini [SystemSettings])",
+        ["eng.r.SceneColorFringeQuality"] = "Desactiva aberración cromática. (Engine.ini [SystemSettings])",
+        ["eng.r.FilmGrain"] = "Desactiva grano de película. (Engine.ini [SystemSettings])",
+        ["eng.r.Tonemapper.GrainQuantization"] = "Desactiva cuantización de grano del tonemapper. (Engine.ini [SystemSettings])",
+        ["eng.r.BloomQuality"] = "Reduce/desactiva bloom. Nivel 0 = apagado. (Engine.ini [SystemSettings])",
+        ["eng.r.VolumetricFog"] = "Desactiva/reduce niebla volumétrica (costosa). (Engine.ini [SystemSettings])",
+        ["eng.r.VolumetricCloud"] = "Desactiva nubes volumétricas si el juego las usa. (Engine.ini [SystemSettings])",
+        ["eng.r.DisableDistortion"] = "Desactiva efectos de distorsión de pantalla. (Engine.ini [SystemSettings])",
+        ["eng.r.Fog"] = "Controla niebla simple (no volumétrica). Mantener en 1 evita cambios visuales raros. (Engine.ini [SystemSettings])",
+        ["eng.r.ContactShadows"] = "Desactiva sombras de contacto. (Engine.ini [SystemSettings])",
+        ["eng.r.Shadow.MaxResolution"] = "Limita la resolución de sombras (menor = más FPS). (Engine.ini [SystemSettings])",
+        ["eng.r.Shadow.CSM.MaxCascades"] = "Menos cascadas = menos costo de sombras lejanas. (Engine.ini [SystemSettings])",
+        ["eng.r.Shadow.DistanceScale"] = "Reduce distancia de sombras. Valor bajo mejora FPS. (Engine.ini [SystemSettings])",
+        ["eng.r.SSR.Quality"] = "Calidad de reflejos SSR. 0 desactiva. (Engine.ini [SystemSettings])",
+        ["eng.r.AmbientOcclusionLevels"] = "Niveles de AO. 0 desactiva. (Engine.ini [SystemSettings])",
+        ["eng.r.SSS.Scale"] = "Reduce coste de SSS (materiales de piel/cera). 0 desactiva. (Engine.ini [SystemSettings])",
+        ["eng.r.SSS.SampleSet"] = "Calidad de muestreo SSS. 0 = bajo. (Engine.ini [SystemSettings])",
+        ["eng.r.Streaming.LimitPoolSizeToVRAM"] = "Evita que el streaming use más VRAM de la disponible (reduce stutter/crashes). (Engine.ini [SystemSettings])",
+        ["eng.r.Streaming.PoolSize"] = "Tamaño del pool de texturas. Ajusta según tu VRAM (ej. 2048 para 6-8GB, 3072 para 8-10GB). (Engine.ini [SystemSettings])",
+        ["eng.r.Streaming.MipBias"] = "Fuerza mipmaps más bajos para ahorrar VRAM. Puede verse más borroso. (Engine.ini [SystemSettings])",
+        ["eng.r.OneFrameThreadLag"] = "Puede mejorar fluidez en algunos sistemas. Si notas input lag, desactívalo. (Engine.ini [SystemSettings])",
+        ["eng.r.FinishCurrentFrame"] = "Ayuda a estabilizar frame pacing en algunos casos. (Engine.ini [SystemSettings])",
+        ["eng.r.MaxAnisotropy"] = "Valor bajo ahorra un poco (mínimo impacto). 16 = máximo. (Engine.ini [SystemSettings])",
+    };
+
+    private static readonly Dictionary<string, string> EN_Desc = new()
+    {
+        ["sg.ShadowQuality"] = "Dynamic shadow quality. High GPU impact.",
+        ["sg.GlobalIlluminationQuality"] = "Global illumination quality. High GPU/CPU impact.",
+        ["sg.ReflectionQuality"] = "Reflection quality. Medium/high impact.",
+        ["sg.PostProcessQuality"] = "Post-process effects (motion blur, DOF, etc., depending on engine).",
+        ["sg.TextureQuality"] = "Texture quality. Lower saves VRAM but can look blurry.",
+        ["sg.EffectsQuality"] = "Particle/effects quality. Impacts GPU and visual clarity.",
+        ["sg.FoliageQuality"] = "Foliage density/quality. Usually minor in KF3 but helps.",
+        ["sg.ShadingQuality"] = "Material/shading quality.",
+        ["sg.ViewDistanceQuality"] = "Draw distance. NOT recommended to lower too much (can hide far enemies).",
+        ["gus.bUseDynamicResolution"] = "Lets the game lower resolution automatically to maintain FPS.",
+        ["gus.FrameRateLimit"] = "Limits FPS for stability. Use 0 for unlimited, or a value near your monitor refresh rate.",
+        ["eng.r.MotionBlurQuality"] = "Disables motion blur (more clarity, less cost). (Engine.ini [SystemSettings])",
+        ["eng.r.DepthOfFieldQuality"] = "Disables depth of field blur. (Engine.ini [SystemSettings])",
+        ["eng.r.LensFlareQuality"] = "Disables lens flares. (Engine.ini [SystemSettings])",
+        ["eng.r.SceneColorFringeQuality"] = "Disables chromatic aberration. (Engine.ini [SystemSettings])",
+        ["eng.r.FilmGrain"] = "Disables film grain. (Engine.ini [SystemSettings])",
+        ["eng.r.Tonemapper.GrainQuantization"] = "Disables tonemapper grain quantization. (Engine.ini [SystemSettings])",
+        ["eng.r.BloomQuality"] = "Reduces/disables bloom. 0 = off. (Engine.ini [SystemSettings])",
+        ["eng.r.VolumetricFog"] = "Disables/reduces volumetric fog (expensive). (Engine.ini [SystemSettings])",
+        ["eng.r.VolumetricCloud"] = "Disables volumetric clouds if used by the game. (Engine.ini [SystemSettings])",
+        ["eng.r.DisableDistortion"] = "Disables screen distortion effects. (Engine.ini [SystemSettings])",
+        ["eng.r.Fog"] = "Controls simple (non-volumetric) fog. Keeping 1 avoids odd visual changes. (Engine.ini [SystemSettings])",
+        ["eng.r.ContactShadows"] = "Disables contact shadows. (Engine.ini [SystemSettings])",
+        ["eng.r.Shadow.MaxResolution"] = "Caps shadow resolution (lower = more FPS). (Engine.ini [SystemSettings])",
+        ["eng.r.Shadow.CSM.MaxCascades"] = "Fewer cascades = less distant-shadow cost. (Engine.ini [SystemSettings])",
+        ["eng.r.Shadow.DistanceScale"] = "Reduces shadow distance. Lower improves FPS. (Engine.ini [SystemSettings])",
+        ["eng.r.SSR.Quality"] = "SSR reflection quality. 0 disables. (Engine.ini [SystemSettings])",
+        ["eng.r.AmbientOcclusionLevels"] = "AO levels. 0 disables. (Engine.ini [SystemSettings])",
+        ["eng.r.SSS.Scale"] = "Reduces SSS cost (skin/wax materials). 0 disables. (Engine.ini [SystemSettings])",
+        ["eng.r.SSS.SampleSet"] = "SSS sample quality. 0 = low. (Engine.ini [SystemSettings])",
+        ["eng.r.Streaming.LimitPoolSizeToVRAM"] = "Prevents texture streaming from using more than available VRAM (reduces stutter/crashes). (Engine.ini [SystemSettings])",
+        ["eng.r.Streaming.PoolSize"] = "Texture pool size. Set based on your VRAM (e.g. 2048 for 6-8GB, 3072 for 8-10GB). (Engine.ini [SystemSettings])",
+        ["eng.r.Streaming.MipBias"] = "Forces lower mipmaps to save VRAM. Can look blurrier. (Engine.ini [SystemSettings])",
+        ["eng.r.OneFrameThreadLag"] = "May improve smoothness on some systems. Disable if you feel input lag. (Engine.ini [SystemSettings])",
+        ["eng.r.FinishCurrentFrame"] = "Helps stabilize frame pacing in some cases. (Engine.ini [SystemSettings])",
+        ["eng.r.MaxAnisotropy"] = "Lower saves a bit (minimal impact). 16 = max. (Engine.ini [SystemSettings])",
+    };
+}
