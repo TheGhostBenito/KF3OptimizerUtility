@@ -99,10 +99,10 @@ public static class TweakCatalog
 
             // Streaming / stutter
             Eng("r.Streaming.LimitPoolSizeToVRAM","Limitar pool de streaming a VRAM","Evita que el streaming use más VRAM de la disponible (reduce stutter/crashes).","Streaming/Stutter","1","0", true, OptimizationLevel.Ultra),
-            Eng("r.Streaming.PoolSize","Pool de streaming de texturas (MB)","Tamaño del pool de texturas. Ajusta según tu VRAM (ej. 2048 para 6-8GB, 3072 para 8-10GB).","Streaming/Stutter","2048","1000", false, OptimizationLevel.Balanced,
+            Eng("r.Streaming.PoolSize","Pool de streaming de texturas (MB)","Tamaño del pool de texturas en MB. Off deja que el juego lo gestione; 3072/2048/1536/1024 según tu VRAM.","Streaming/Stutter","2048","1000", false, OptimizationLevel.Balanced,
                 levels:new Dictionary<OptimizationLevel,string>{
                     {OptimizationLevel.Off,"1000"},{OptimizationLevel.Conservative,"3072"},{OptimizationLevel.Balanced,"2048"},{OptimizationLevel.Aggressive,"1536"},{OptimizationLevel.Ultra,"1024"}
-                }),
+                }, showValueInLevel:true, valueUnit:" MB", offLabelKey:"level.gameManaged"),
             Eng("r.Streaming.MipBias","Mip Bias (texturas más agresivas)","Fuerza mipmaps más bajos para ahorrar VRAM. Puede verse más borroso.","Streaming/Stutter","1","0", false, OptimizationLevel.Aggressive,
                 levels:new Dictionary<OptimizationLevel,string>{
                     {OptimizationLevel.Off,"0"},{OptimizationLevel.Conservative,"0"},{OptimizationLevel.Balanced,"0"},{OptimizationLevel.Aggressive,"1"},{OptimizationLevel.Ultra,"2"}
@@ -153,7 +153,7 @@ public static class TweakCatalog
         };
     }
 
-    private static TweakOption Eng(string iniKey, string name, string desc, string cat, string ultraValue, string offValue, bool enabledByDefault, OptimizationLevel defaultLevel, Dictionary<OptimizationLevel,string>? levels = null)
+    private static TweakOption Eng(string iniKey, string name, string desc, string cat, string ultraValue, string offValue, bool enabledByDefault, OptimizationLevel defaultLevel, Dictionary<OptimizationLevel,string>? levels = null, bool showValueInLevel = false, string valueUnit = "", string? offLabelKey = null)
     {
         return new TweakOption
         {
@@ -170,6 +170,9 @@ public static class TweakCatalog
             DefaultLevel = defaultLevel,
             Level = defaultLevel,
             OffValue = offValue,
+            ShowValueInLevel = showValueInLevel,
+            ValueUnit = valueUnit,
+            OffLabelKey = offLabelKey,
             ValueForLevel = lvl =>
             {
                 if (levels != null && levels.TryGetValue(lvl, out var v)) return v;
