@@ -441,21 +441,57 @@ public partial class Form1 : Form
         if (!t.SupportsLevels)
         {
             t.Enabled = !t.Enabled;
-            row.Refresh();
-            _grid.Refresh();
+            RefreshRowsFromModels();
             return;
         }
-        t.Level = t.Level switch
+
+        // Cycle only through levels that actually change the written value.
+        var groups = BuildLevelGroups(t);
+        var index = groups.FindIndex(g => g.Levels.Contains(t.Level));
+        var next = groups[(index + 1) % groups.Count];
+        t.Level = next.Levels[0];
+        RefreshRowsFromModels();
+    }
+
+    private sealed class LevelGroup
+    {
+        public List<OptimizationLevel> Levels { get; } = new();
+        public string Value { get; }
+        public LevelGroup(string value) => Value = value;
+    }
+
+    // Groups consecutive levels that write the exact same value, so the UI can
+    // show them together (e.g. MipBias Off/Cons/Bal = 0) and skip them when cycling.
+    private static List<LevelGroup> BuildLevelGroups(TweakOption t)
+    {
+        var groups = new List<LevelGroup>();
+        foreach (var lvl in Enum.GetValues<OptimizationLevel>())
         {
-            OptimizationLevel.Off => OptimizationLevel.Conservative,
-            OptimizationLevel.Conservative => OptimizationLevel.Balanced,
-            OptimizationLevel.Balanced => OptimizationLevel.Aggressive,
-            OptimizationLevel.Aggressive => OptimizationLevel.Ultra,
-            OptimizationLevel.Ultra => OptimizationLevel.Off,
-            _ => OptimizationLevel.Balanced
-        };
-        row.Refresh();
-        _grid.Refresh();
+            var value = t.ValueForLevel?.Invoke(lvl) ?? t.OffValue ?? "";
+            if (groups.Count > 0 && string.Equals(groups[^1].Value, value, StringComparison.OrdinalIgnoreCase))
+            {
+                groups[^1].Levels.Add(lvl);
+            }
+            else
+            {
+                var group = new LevelGroup(value);
+                group.Levels.Add(lvl);
+                groups.Add(group);
+            }
+        }
+        return groups;
+    }
+
+    private static string LevelGroupLabel(TweakOption t, LevelGroup group)
+    {
+        if (t.ShowValueInLevel)
+        {
+            if (group.Levels.Count == 1 && group.Levels[0] == OptimizationLevel.Off && !string.IsNullOrEmpty(t.OffLabelKey))
+                return L.Get(t.OffLabelKey);
+            var value = t.ValueDisplay != null ? t.ValueDisplay(group.Value) : group.Value;
+            return value + t.ValueUnit;
+        }
+        return string.Join("/", group.Levels.Select(L.LevelName));
     }
 
     private void Grid_CellValueChanged(object? sender, DataGridViewCellEventArgs e)
@@ -510,7 +546,14 @@ public partial class Form1 : Form
         public void Refresh()
         {
             Enabled = Model.Enabled;
-            LevelText = Model.SupportsLevels ? L.LevelName(Model.Level) : L.Get("level.onoff");
+            if (!Model.SupportsLevels)
+            {
+                LevelText = L.Get("level.onoff");
+                return;
+            }
+            var groups = BuildLevelGroups(Model);
+            var group = groups.FirstOrDefault(g => g.Levels.Contains(Model.Level)) ?? groups[0];
+            LevelText = LevelGroupLabel(Model, group);
         }
 
         public void ApplyToModel()

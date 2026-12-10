@@ -28,6 +28,15 @@ public sealed class TweakOption
     // Optional: value to restore when disabled (null = remove key / leave alone)
     public string? OffValue { get; init; }
 
+    // UI: show the raw ini value in the "Level" column instead of the level name (e.g. "3072 MB").
+    public bool ShowValueInLevel { get; init; }
+    // Suffix appended to the raw value (e.g. " MB").
+    public string ValueUnit { get; init; } = "";
+    // Optional formatter for the raw value (e.g. strip trailing decimals: "120.000000" -> "120").
+    public Func<string, string>? ValueDisplay { get; init; }
+    // UI: localization key used to label the Off level (e.g. "the game manages it").
+    public string? OffLabelKey { get; init; }
+
     // UI state
     public bool Enabled { get; set; }
     public OptimizationLevel Level { get; set; }

@@ -95,7 +95,7 @@ partial class LanguageSelectForm
         MaximizeBox = false;
         MinimizeBox = false;
         Name = "LanguageSelectForm";
-        ShowInTaskbar = false;
+        ShowInTaskbar = true;
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Idioma / Language";
         panelButtons.ResumeLayout(false);

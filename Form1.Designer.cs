@@ -86,7 +86,7 @@ partial class Form1
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 170F));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
-        root.Size = new Size(1204, 781);
+        root.Size = new Size(1204, 749);
         root.TabIndex = 0;
         // 
         // top
@@ -124,7 +124,7 @@ partial class Form1
         _lblGame.AutoSize = true;
         _lblGame.Location = new Point(13, 18);
         _lblGame.Name = "_lblGame";
-        _lblGame.Size = new Size(102, 15);
+        _lblGame.Size = new Size(103, 15);
         _lblGame.TabIndex = 0;
         _lblGame.Text = "Carpeta del juego:";
         // 
@@ -164,7 +164,7 @@ partial class Form1
         _lblConfig.AutoSize = true;
         _lblConfig.Location = new Point(13, 50);
         _lblConfig.Name = "_lblConfig";
-        _lblConfig.Size = new Size(114, 15);
+        _lblConfig.Size = new Size(112, 15);
         _lblConfig.TabIndex = 4;
         _lblConfig.Text = "Carpeta config (ini):";
         // 
@@ -202,9 +202,9 @@ partial class Form1
         // 
         _lblPreset.Anchor = AnchorStyles.Left;
         _lblPreset.AutoSize = true;
-        _lblPreset.Location = new Point(13, 82);
+        _lblPreset.Location = new Point(13, 89);
         _lblPreset.Name = "_lblPreset";
-        _lblPreset.Size = new Size(77, 15);
+        _lblPreset.Size = new Size(79, 15);
         _lblPreset.TabIndex = 8;
         _lblPreset.Text = "Preset rápido:";
         // 
@@ -220,7 +220,7 @@ partial class Form1
         presetPanel.Location = new Point(160, 74);
         presetPanel.Margin = new Padding(0);
         presetPanel.Name = "presetPanel";
-        presetPanel.Size = new Size(1034, 32);
+        presetPanel.Size = new Size(1034, 46);
         presetPanel.TabIndex = 9;
         presetPanel.WrapContents = false;
         // 
@@ -251,7 +251,7 @@ partial class Form1
         _chkBackup.Location = new Point(465, 3);
         _chkBackup.Name = "_chkBackup";
         _chkBackup.Padding = new Padding(10, 4, 0, 0);
-        _chkBackup.Size = new Size(267, 23);
+        _chkBackup.Size = new Size(255, 23);
         _chkBackup.TabIndex = 2;
         _chkBackup.Text = "Crear backup automático antes de aplicar";
         _chkBackup.UseVisualStyleBackColor = true;
@@ -259,10 +259,10 @@ partial class Form1
         // _lblLang
         // 
         _lblLang.AutoSize = true;
-        _lblLang.Location = new Point(738, 0);
+        _lblLang.Location = new Point(726, 0);
         _lblLang.Name = "_lblLang";
         _lblLang.Padding = new Padding(14, 6, 0, 0);
-        _lblLang.Size = new Size(59, 21);
+        _lblLang.Size = new Size(61, 21);
         _lblLang.TabIndex = 3;
         _lblLang.Text = "Idioma:";
         // 
@@ -271,7 +271,7 @@ partial class Form1
         _cmbLang.DropDownStyle = ComboBoxStyle.DropDownList;
         _cmbLang.FormattingEnabled = true;
         _cmbLang.Items.AddRange(new object[] { "Español", "English" });
-        _cmbLang.Location = new Point(803, 3);
+        _cmbLang.Location = new Point(793, 3);
         _cmbLang.Name = "_cmbLang";
         _cmbLang.Size = new Size(110, 23);
         _cmbLang.TabIndex = 4;
@@ -304,7 +304,7 @@ partial class Form1
         _grid.Name = "_grid";
         _grid.RowHeadersVisible = false;
         _grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        _grid.Size = new Size(1184, 431);
+        _grid.Size = new Size(1184, 399);
         _grid.TabIndex = 2;
         _grid.CellDoubleClick += grid_CellDoubleClick;
         _grid.CellValueChanged += grid_CellValueChanged;
@@ -336,8 +336,8 @@ partial class Form1
         // colLevel
         // 
         colLevel.DataPropertyName = "LevelText";
-        colLevel.FillWeight = 12F;
-        colLevel.HeaderText = "Nivel (si aplica)";
+        colLevel.FillWeight = 18F;
+        colLevel.HeaderText = "Nivel / valor";
         colLevel.Name = "colLevel";
         colLevel.ReadOnly = true;
         // 
@@ -360,7 +360,7 @@ partial class Form1
         // colDesc
         // 
         colDesc.DataPropertyName = "Description";
-        colDesc.FillWeight = 30F;
+        colDesc.FillWeight = 24F;
         colDesc.HeaderText = "Descripción";
         colDesc.Name = "colDesc";
         colDesc.ReadOnly = true;
@@ -375,7 +375,7 @@ partial class Form1
         bottom.Controls.Add(_txtLog, 0, 1);
         bottom.Controls.Add(_notesBox, 1, 1);
         bottom.Dock = DockStyle.Fill;
-        bottom.Location = new Point(0, 585);
+        bottom.Location = new Point(0, 553);
         bottom.Margin = new Padding(0);
         bottom.Name = "bottom";
         bottom.Padding = new Padding(10, 0, 10, 0);
@@ -461,7 +461,7 @@ partial class Form1
         _lblBackup.Location = new Point(3, 0);
         _lblBackup.Name = "_lblBackup";
         _lblBackup.Padding = new Padding(0, 8, 0, 0);
-        _lblBackup.Size = new Size(47, 23);
+        _lblBackup.Size = new Size(49, 23);
         _lblBackup.TabIndex = 0;
         _lblBackup.Text = "Backup:";
         // 
@@ -469,14 +469,14 @@ partial class Form1
         // 
         _cmbBackup.DropDownStyle = ComboBoxStyle.DropDownList;
         _cmbBackup.FormattingEnabled = true;
-        _cmbBackup.Location = new Point(56, 3);
+        _cmbBackup.Location = new Point(58, 3);
         _cmbBackup.Name = "_cmbBackup";
         _cmbBackup.Size = new Size(260, 23);
         _cmbBackup.TabIndex = 1;
         // 
         // _btnRestore
         // 
-        _btnRestore.Location = new Point(322, 3);
+        _btnRestore.Location = new Point(324, 3);
         _btnRestore.Name = "_btnRestore";
         _btnRestore.Size = new Size(100, 32);
         _btnRestore.TabIndex = 2;
@@ -512,7 +512,7 @@ partial class Form1
         // 
         statusPanel.Controls.Add(_lblStatus);
         statusPanel.Dock = DockStyle.Fill;
-        statusPanel.Location = new Point(0, 755);
+        statusPanel.Location = new Point(0, 723);
         statusPanel.Margin = new Padding(0);
         statusPanel.Name = "statusPanel";
         statusPanel.Padding = new Padding(10, 4, 10, 0);
@@ -533,7 +533,7 @@ partial class Form1
         // 
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(1204, 781);
+        ClientSize = new Size(1204, 749);
         Controls.Add(root);
         MinimumSize = new Size(1100, 720);
         Name = "Form1";
