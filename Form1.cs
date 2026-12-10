@@ -488,7 +488,8 @@ public partial class Form1 : Form
         {
             if (group.Levels.Count == 1 && group.Levels[0] == OptimizationLevel.Off && !string.IsNullOrEmpty(t.OffLabelKey))
                 return L.Get(t.OffLabelKey);
-            return group.Value + t.ValueUnit;
+            var value = t.ValueDisplay != null ? t.ValueDisplay(group.Value) : group.Value;
+            return value + t.ValueUnit;
         }
         return string.Join("/", group.Levels.Select(L.LevelName));
     }

@@ -32,6 +32,8 @@ public sealed class TweakOption
     public bool ShowValueInLevel { get; init; }
     // Suffix appended to the raw value (e.g. " MB").
     public string ValueUnit { get; init; } = "";
+    // Optional formatter for the raw value (e.g. strip trailing decimals: "120.000000" -> "120").
+    public Func<string, string>? ValueDisplay { get; init; }
     // UI: localization key used to label the Off level (e.g. "the game manages it").
     public string? OffLabelKey { get; init; }
 

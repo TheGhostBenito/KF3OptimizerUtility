@@ -1,4 +1,5 @@
 ﻿using KF3Optimizer.Models;
+using System.Globalization;
 
 namespace KF3Optimizer.Services;
 
@@ -41,7 +42,8 @@ public static class TweakCatalog
                     {OptimizationLevel.Balanced, "90.000000"},
                     {OptimizationLevel.Aggressive, "60.000000"},
                     {OptimizationLevel.Ultra, "60.000000"},
-                }, supportsLevels:true, defaultLevel:OptimizationLevel.Off),
+                }, supportsLevels:true, defaultLevel:OptimizationLevel.Off,
+                showValueInLevel:true, valueUnit:" FPS", valueDisplay:TrimNumeric, offLabelKey:"level.noLimit"),
 
             // --- Engine.ini [SystemSettings] safe toggles ---
             Eng("r.MotionBlurQuality","Motion Blur","Desactiva el desenfoque por movimiento (más claridad, menos costo).","Post-proceso", "0", "1", true, OptimizationLevel.Ultra),
@@ -70,7 +72,7 @@ public static class TweakCatalog
             Eng("r.Shadow.MaxResolution","Resolución máxima de sombras","Limita la resolución de sombras (menor = más FPS).","Sombras","256","2048", true, OptimizationLevel.Aggressive,
                 levels:new Dictionary<OptimizationLevel,string>{
                     {OptimizationLevel.Off,"2048"},{OptimizationLevel.Conservative,"1024"},{OptimizationLevel.Balanced,"512"},{OptimizationLevel.Aggressive,"256"},{OptimizationLevel.Ultra,"128"}
-                }),
+                }, showValueInLevel:true, valueUnit:" px"),
             Eng("r.Shadow.CSM.MaxCascades","Cascadas de sombras (CSM)","Menos cascadas = menos costo de sombras lejanas.","Sombras","1","4", true, OptimizationLevel.Aggressive,
                 levels:new Dictionary<OptimizationLevel,string>{
                     {OptimizationLevel.Off,"4"},{OptimizationLevel.Conservative,"2"},{OptimizationLevel.Balanced,"1"},{OptimizationLevel.Aggressive,"1"},{OptimizationLevel.Ultra,"1"}
@@ -78,7 +80,7 @@ public static class TweakCatalog
             Eng("r.Shadow.DistanceScale","Escala distancia sombras","Reduce distancia de sombras. Valor bajo mejora FPS.","Sombras","0.6","1.0", false, OptimizationLevel.Balanced,
                 levels:new Dictionary<OptimizationLevel,string>{
                     {OptimizationLevel.Off,"1.0"},{OptimizationLevel.Conservative,"0.85"},{OptimizationLevel.Balanced,"0.7"},{OptimizationLevel.Aggressive,"0.6"},{OptimizationLevel.Ultra,"0.5"}
-                }),
+                }, showValueInLevel:true, valueUnit:"x", valueDisplay:TrimNumeric),
 
             Eng("r.SSR.Quality","SSR (reflejos en pantalla)","Calidad de reflejos SSR. 0 desactiva.","Reflejos/GI","0","3", true, OptimizationLevel.Ultra,
                 levels:new Dictionary<OptimizationLevel,string>{
@@ -120,7 +122,7 @@ public static class TweakCatalog
             Eng("r.MaxAnisotropy","Filtrado anisotrópico","Valor bajo ahorra un poco (mínimo impacto). 16 = máximo.","Calidad","4","16", false, OptimizationLevel.Off,
                 levels:new Dictionary<OptimizationLevel,string>{
                     {OptimizationLevel.Off,"16"},{OptimizationLevel.Conservative,"8"},{OptimizationLevel.Balanced,"4"},{OptimizationLevel.Aggressive,"2"},{OptimizationLevel.Ultra,"0"}
-                }),
+                }, showValueInLevel:true, valueUnit:"x"),
         };
     }
 
@@ -153,7 +155,7 @@ public static class TweakCatalog
         };
     }
 
-    private static TweakOption Eng(string iniKey, string name, string desc, string cat, string ultraValue, string offValue, bool enabledByDefault, OptimizationLevel defaultLevel, Dictionary<OptimizationLevel,string>? levels = null, bool showValueInLevel = false, string valueUnit = "", string? offLabelKey = null)
+    private static TweakOption Eng(string iniKey, string name, string desc, string cat, string ultraValue, string offValue, bool enabledByDefault, OptimizationLevel defaultLevel, Dictionary<OptimizationLevel,string>? levels = null, bool showValueInLevel = false, string valueUnit = "", Func<string,string>? valueDisplay = null, string? offLabelKey = null)
     {
         return new TweakOption
         {
@@ -172,6 +174,7 @@ public static class TweakCatalog
             OffValue = offValue,
             ShowValueInLevel = showValueInLevel,
             ValueUnit = valueUnit,
+            ValueDisplay = valueDisplay,
             OffLabelKey = offLabelKey,
             ValueForLevel = lvl =>
             {
@@ -202,7 +205,7 @@ public static class TweakCatalog
         };
     }
 
-    private static TweakOption ChoiceGus(string key, string name, string desc, string cat, string iniKey, string section, bool enabledByDefault, string offValue, Dictionary<OptimizationLevel,string> levels, bool supportsLevels, OptimizationLevel defaultLevel)
+    private static TweakOption ChoiceGus(string key, string name, string desc, string cat, string iniKey, string section, bool enabledByDefault, string offValue, Dictionary<OptimizationLevel,string> levels, bool supportsLevels, OptimizationLevel defaultLevel, bool showValueInLevel = false, string valueUnit = "", Func<string,string>? valueDisplay = null, string? offLabelKey = null)
     {
         return new TweakOption
         {
@@ -219,7 +222,17 @@ public static class TweakCatalog
             DefaultLevel = defaultLevel,
             Level = defaultLevel,
             OffValue = offValue,
+            ShowValueInLevel = showValueInLevel,
+            ValueUnit = valueUnit,
+            ValueDisplay = valueDisplay,
+            OffLabelKey = offLabelKey,
             ValueForLevel = lvl => levels.TryGetValue(lvl, out var v) ? v : offValue
         };
     }
+
+    // "120.000000" -> "120", "0.850000" -> "0.85"
+    private static string TrimNumeric(string value) =>
+        double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var n)
+            ? n.ToString("0.##", CultureInfo.InvariantCulture)
+            : value;
 }

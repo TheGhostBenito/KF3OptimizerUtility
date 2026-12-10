@@ -33,6 +33,10 @@ Herramienta para **Killing Floor 3** (UE5 / Nightfall) que ajusta únicamente ar
 - **Checkbox marcado + nivel Off** = la app **escribe** el valor de reversión/por defecto de esa clave.
 - Algunos valores "por defecto" reales dependen de tu PC; por eso la app crea backups antes de aplicar.
 
+**Visualización de valores (columna "Nivel / valor"):**
+- Los ajustes con valor numérico muestran el valor real que se escribirá: **Límite de FPS** (`Sin límite`, `120 FPS`, `90 FPS`, `60 FPS`), **Pool de texturas** (`El juego lo maneja`, `3072 MB`, ...), **Resolución máx. sombras** (`2048 px`, ...), **Escala distancia sombras** (`0.85x`, ...) y **Filtrado anisotrópico** (`16x`, ...).
+- Si varios niveles escriben exactamente el mismo valor, la app los agrupa en una sola opción (ej. `Off/Conservador/Balanceado`) y el doble clic solo recorre los grupos que cambian el resultado.
+
 ### Ajustes disponibles (DataGridView)
 
 #### Calidad (Scalability) — `GameUserSettings.ini` `[ScalabilityGroups]`
@@ -52,7 +56,7 @@ Herramienta para **Killing Floor 3** (UE5 / Nightfall) que ajusta únicamente ar
 | Ajuste (clave) | Qué hace | Valores |
 |---|---|---|
 | Resolución dinámica (`bUseDynamicResolution`) | Permite bajar resolución automáticamente para mantener FPS. | On = `True` / Off = `False` (on/off) |
-| Límite de FPS (`FrameRateLimit`) | Limita FPS para estabilidad. `0` = sin límite. | Off=0, Conservador=120, Balanceado=90, Agresivo=60, Ultra=60 |
+| Límite de FPS (`FrameRateLimit`) | Limita FPS para estabilidad. `0` = sin límite. | Off=0 (`Sin límite`), Cons=120 FPS, Bal=90 FPS, Agr=60 FPS, Ultra=60 FPS (Agr/Ultra agrupados) |
 
 #### Post-proceso — `Engine.ini` `[SystemSettings]`
 | Ajuste (clave) | Qué hace | Valores/niveles |
@@ -63,12 +67,12 @@ Herramienta para **Killing Floor 3** (UE5 / Nightfall) que ajusta únicamente ar
 | Aberración cromática (`r.SceneColorFringeQuality`) | Desactiva aberración cromática. | 0 / 1 |
 | Film Grain (`r.FilmGrain`) | Desactiva grano de película. | 0 / 1 |
 | Grain Quantization (`r.Tonemapper.GrainQuantization`) | Desactiva cuantización de grano. | 0 / 1 |
-| Bloom (`r.BloomQuality`) | Reduce/desactiva bloom. | Off=5, Conservador=3, Balanceado=1, Agresivo=0, Ultra=0 |
+| Bloom (`r.BloomQuality`) | Reduce/desactiva bloom. | Off=5, Cons=3, Bal=1, Agr=0, Ultra=0 (Agr/Ultra agrupados) |
 
 #### Efectos — `Engine.ini` `[SystemSettings]`
 | Ajuste (clave) | Qué hace | Valores/niveles |
 |---|---|---|
-| Niebla volumétrica (`r.VolumetricFog`) | Reduce/desactiva niebla volumétrica (costosa). | Off=1, Conservador=1, Balanceado=0, Agresivo=0, Ultra=0 |
+| Niebla volumétrica (`r.VolumetricFog`) | Reduce/desactiva niebla volumétrica (costosa). | Off=1, Cons=1, Bal=0, Agr=0, Ultra=0 (Off/Cons y Bal/Agr/Ultra agrupados) |
 | Nubes volumétricas (`r.VolumetricCloud`) | Desactiva nubes volumétricas si se usan. | 0 / 1 |
 | Desactivar distorsión (`r.DisableDistortion`) | Desactiva distorsión de pantalla. | 1 / 0 |
 | Niebla simple (`r.Fog`) | Niebla no volumétrica. Se recomienda dejar en 1 salvo necesidad. | Off/Cons/Bal/Agr=1, Ultra=0 |
@@ -77,31 +81,31 @@ Herramienta para **Killing Floor 3** (UE5 / Nightfall) que ajusta únicamente ar
 | Ajuste (clave) | Qué hace | Valores/niveles |
 |---|---|---|
 | Contact Shadows (`r.ContactShadows`) | Desactiva sombras de contacto. | 0 / 1 |
-| Resolución máx. sombras (`r.Shadow.MaxResolution`) | Limita resolución de sombras. | Off=2048, Cons=1024, Bal=512, Agr=256, Ultra=128 |
-| Cascadas CSM (`r.Shadow.CSM.MaxCascades`) | Menos cascadas = menos costo de sombras lejanas. | Off=4, Cons=2, Bal=1, Agr=1, Ultra=1 |
-| Escala distancia sombras (`r.Shadow.DistanceScale`) | Reduce distancia de sombras. | Off=1.0, Cons=0.85, Bal=0.7, Agr=0.6, Ultra=0.5 |
+| Resolución máx. sombras (`r.Shadow.MaxResolution`) | Limita resolución de sombras. En la app se muestra en píxeles. | Off=2048 px, Cons=1024 px, Bal=512 px, Agr=256 px, Ultra=128 px |
+| Cascadas CSM (`r.Shadow.CSM.MaxCascades`) | Menos cascadas = menos costo de sombras lejanas. | Off=4, Cons=2, Bal=1, Agr=1, Ultra=1 (Bal/Agr/Ultra agrupados) |
+| Escala distancia sombras (`r.Shadow.DistanceScale`) | Reduce distancia de sombras. En la app se muestra como multiplicador. | Off=1x, Cons=0.85x, Bal=0.7x, Agr=0.6x, Ultra=0.5x |
 
 #### Reflejos / GI — `Engine.ini` `[SystemSettings]`
 | Ajuste (clave) | Qué hace | Valores/niveles |
 |---|---|---|
-| SSR (`r.SSR.Quality`) | Reflejos en espacio de pantalla. 0 desactiva. | Off=3, Cons=2, Bal=1, Agr=0, Ultra=0 |
-| Ambient Occlusion (`r.AmbientOcclusionLevels`) | Niveles de AO. 0 desactiva. | Off=3, Cons=2, Bal=1, Agr=0, Ultra=0 |
-| SSS Scale (`r.SSS.Scale`) | Escala de Subsurface Scattering. | Off=1, Cons=1, Bal=0.5, Agr=0, Ultra=0 |
-| SSS Sample Set (`r.SSS.SampleSet`) | Calidad de muestreo SSS. | Off=2, Cons=1, Bal=0, Agr=0, Ultra=0 |
+| SSR (`r.SSR.Quality`) | Reflejos en espacio de pantalla. 0 desactiva. | Off=3, Cons=2, Bal=1, Agr=0, Ultra=0 (Agr/Ultra agrupados) |
+| Ambient Occlusion (`r.AmbientOcclusionLevels`) | Niveles de AO. 0 desactiva. | Off=3, Cons=2, Bal=1, Agr=0, Ultra=0 (Agr/Ultra agrupados) |
+| SSS Scale (`r.SSS.Scale`) | Escala de Subsurface Scattering. | Off=1, Cons=1, Bal=0.5, Agr=0, Ultra=0 (Off/Cons y Agr/Ultra agrupados) |
+| SSS Sample Set (`r.SSS.SampleSet`) | Calidad de muestreo SSS. | Off=2, Cons=1, Bal=0, Agr=0, Ultra=0 (Bal/Agr/Ultra agrupados) |
 
 #### Streaming / Stutter — `Engine.ini` `[SystemSettings]`
 | Ajuste (clave) | Qué hace | Valores/niveles |
 |---|---|---|
 | Limitar pool a VRAM (`r.Streaming.LimitPoolSizeToVRAM`) | Evita que el streaming use más VRAM de la disponible (menos stutter/crashes). | On=1 / Off=0 |
-| Pool de texturas MB (`r.Streaming.PoolSize`) | Tamaño del pool de texturas. Ajustar según VRAM (6-8GB: 2048, 8-10GB: 3072, 12GB: 4096). | Off=1000, Cons=3072, Bal=2048, Agr=1536, Ultra=1024 |
-| Mip Bias (`r.Streaming.MipBias`) | Fuerza mipmaps más bajos para ahorrar VRAM (puede verse borroso). | Off=0, Cons=0, Bal=0, Agr=1, Ultra=2 |
+| Pool de texturas MB (`r.Streaming.PoolSize`) | Tamaño del pool de texturas. Ajustar según VRAM (6-8GB: 2048, 8-10GB: 3072, 12GB: 4096). | Off=1000 (`El juego lo maneja`), Cons=3072 MB, Bal=2048 MB, Agr=1536 MB, Ultra=1024 MB |
+| Mip Bias (`r.Streaming.MipBias`) | Fuerza mipmaps más bajos para ahorrar VRAM (puede verse borroso). | Off=0, Cons=0, Bal=0, Agr=1, Ultra=2 (Off/Cons/Bal agrupados) |
 
 #### CPU / Latencia — `Engine.ini` `[SystemSettings]`
 | Ajuste (clave) | Qué hace | Valores/niveles |
 |---|---|---|
 | One Frame Thread Lag (`r.OneFrameThreadLag`) | Puede mejorar fluidez; si notas input lag, desactívalo. | Off/Cons/Bal=1, Agr/Ultra=0 |
 | Finish Current Frame (`r.FinishCurrentFrame`) | Puede estabilizar frame pacing en algunos casos. | Off/Cons/Bal=0, Agr/Ultra=1 |
-| Filtrado anisotrópico (`r.MaxAnisotropy`) | Bajo impacto. 16 = máximo. | Off=16, Cons=8, Bal=4, Agr=2, Ultra=0 |
+| Filtrado anisotrópico (`r.MaxAnisotropy`) | Bajo impacto. 16 = máximo. En la app se muestra como multiplicador. | Off=16x, Cons=8x, Bal=4x, Agr=2x, Ultra=0x |
 
 ### Presets
 - **Máximo rendimiento (competitivo, seguro):** baja calidad donde más rinde pero mantiene distancia de visión en nivel conservador para no ocultar enemigos.
@@ -142,6 +146,10 @@ Tool for **Killing Floor 3** (UE5 / Nightfall) that adjusts only user `.ini` con
 - **Checked + Off level** = the app **writes** the revert/default value for that key.
 - Real "stock" values can vary by PC; that's why the app creates backups before applying.
 
+**Value display ("Level / value" column):**
+- Numeric tweaks show the actual value that will be written: **FPS limit** (`Unlimited`, `120 FPS`, `90 FPS`, `60 FPS`), **Texture pool** (`Game-managed`, `3072 MB`, ...), **Max shadow resolution** (`2048 px`, ...), **Shadow distance scale** (`0.85x`, ...) and **Anisotropic filtering** (`16x`, ...).
+- If several levels write exactly the same value, the app groups them into a single option (e.g. `Off/Conservative/Balanced`) and double-click only cycles through groups that change the result.
+
 ### Available tweaks (DataGridView)
 
 #### Quality (Scalability) — `GameUserSettings.ini` `[ScalabilityGroups]`
@@ -161,7 +169,7 @@ Tool for **Killing Floor 3** (UE5 / Nightfall) that adjusts only user `.ini` con
 | Tweak (key) | What it does | Values |
 |---|---|---|
 | Dynamic resolution (`bUseDynamicResolution`) | Lets the game lower resolution automatically to keep FPS. | On = `True` / Off = `False` (on/off) |
-| FPS limit (`FrameRateLimit`) | Limits FPS for stability. `0` = unlimited. | Off=0, Conservative=120, Balanced=90, Aggressive=60, Ultra=60 |
+| FPS limit (`FrameRateLimit`) | Limits FPS for stability. `0` = unlimited. | Off=0 (`Unlimited`), Cons=120 FPS, Bal=90 FPS, Agr=60 FPS, Ultra=60 FPS (Agr/Ultra grouped) |
 
 #### Post-processing — `Engine.ini` `[SystemSettings]`
 | Tweak (key) | What it does | Values/levels |
@@ -172,12 +180,12 @@ Tool for **Killing Floor 3** (UE5 / Nightfall) that adjusts only user `.ini` con
 | Chromatic aberration (`r.SceneColorFringeQuality`) | Disables chromatic aberration. | 0 / 1 |
 | Film Grain (`r.FilmGrain`) | Disables film grain. | 0 / 1 |
 | Grain Quantization (`r.Tonemapper.GrainQuantization`) | Disables grain quantization. | 0 / 1 |
-| Bloom (`r.BloomQuality`) | Reduces/disables bloom. | Off=5, Conservative=3, Balanced=1, Aggressive=0, Ultra=0 |
+| Bloom (`r.BloomQuality`) | Reduces/disables bloom. | Off=5, Cons=3, Bal=1, Agr=0, Ultra=0 (Agr/Ultra grouped) |
 
 #### Effects — `Engine.ini` `[SystemSettings]`
 | Tweak (key) | What it does | Values/levels |
 |---|---|---|
-| Volumetric fog (`r.VolumetricFog`) | Reduces/disables volumetric fog (expensive). | Off=1, Conservative=1, Balanced=0, Aggressive=0, Ultra=0 |
+| Volumetric fog (`r.VolumetricFog`) | Reduces/disables volumetric fog (expensive). | Off=1, Cons=1, Bal=0, Agr=0, Ultra=0 (Off/Cons and Bal/Agr/Ultra grouped) |
 | Volumetric clouds (`r.VolumetricCloud`) | Disables volumetric clouds if used. | 0 / 1 |
 | Disable distortion (`r.DisableDistortion`) | Disables screen distortion. | 1 / 0 |
 | Simple fog (`r.Fog`) | Non-volumetric fog. Recommended to keep at 1 unless needed. | Off/Cons/Bal/Agr=1, Ultra=0 |
@@ -186,31 +194,31 @@ Tool for **Killing Floor 3** (UE5 / Nightfall) that adjusts only user `.ini` con
 | Tweak (key) | What it does | Values/levels |
 |---|---|---|
 | Contact Shadows (`r.ContactShadows`) | Disables contact shadows. | 0 / 1 |
-| Max shadow resolution (`r.Shadow.MaxResolution`) | Caps shadow resolution. | Off=2048, Cons=1024, Bal=512, Agr=256, Ultra=128 |
-| CSM cascades (`r.Shadow.CSM.MaxCascades`) | Fewer cascades = less distant-shadow cost. | Off=4, Cons=2, Bal=1, Agr=1, Ultra=1 |
-| Shadow distance scale (`r.Shadow.DistanceScale`) | Reduces shadow distance. | Off=1.0, Cons=0.85, Bal=0.7, Agr=0.6, Ultra=0.5 |
+| Max shadow resolution (`r.Shadow.MaxResolution`) | Caps shadow resolution. Shown in pixels in the app. | Off=2048 px, Cons=1024 px, Bal=512 px, Agr=256 px, Ultra=128 px |
+| CSM cascades (`r.Shadow.CSM.MaxCascades`) | Fewer cascades = less distant-shadow cost. | Off=4, Cons=2, Bal=1, Agr=1, Ultra=1 (Bal/Agr/Ultra grouped) |
+| Shadow distance scale (`r.Shadow.DistanceScale`) | Reduces shadow distance. Shown as a multiplier in the app. | Off=1x, Cons=0.85x, Bal=0.7x, Agr=0.6x, Ultra=0.5x |
 
 #### Reflections / GI — `Engine.ini` `[SystemSettings]`
 | Tweak (key) | What it does | Values/levels |
 |---|---|---|
-| SSR (`r.SSR.Quality`) | Screen-space reflections. 0 disables. | Off=3, Cons=2, Bal=1, Agr=0, Ultra=0 |
-| Ambient Occlusion (`r.AmbientOcclusionLevels`) | AO levels. 0 disables. | Off=3, Cons=2, Bal=1, Agr=0, Ultra=0 |
-| SSS Scale (`r.SSS.Scale`) | Subsurface Scattering scale. | Off=1, Cons=1, Bal=0.5, Agr=0, Ultra=0 |
-| SSS Sample Set (`r.SSS.SampleSet`) | SSS sample quality. | Off=2, Cons=1, Bal=0, Agr=0, Ultra=0 |
+| SSR (`r.SSR.Quality`) | Screen-space reflections. 0 disables. | Off=3, Cons=2, Bal=1, Agr=0, Ultra=0 (Agr/Ultra grouped) |
+| Ambient Occlusion (`r.AmbientOcclusionLevels`) | AO levels. 0 disables. | Off=3, Cons=2, Bal=1, Agr=0, Ultra=0 (Agr/Ultra grouped) |
+| SSS Scale (`r.SSS.Scale`) | Subsurface Scattering scale. | Off=1, Cons=1, Bal=0.5, Agr=0, Ultra=0 (Off/Cons and Agr/Ultra grouped) |
+| SSS Sample Set (`r.SSS.SampleSet`) | SSS sample quality. | Off=2, Cons=1, Bal=0, Agr=0, Ultra=0 (Bal/Agr/Ultra grouped) |
 
 #### Streaming / Stutter — `Engine.ini` `[SystemSettings]`
 | Tweak (key) | What it does | Values/levels |
 |---|---|---|
 | Limit pool to VRAM (`r.Streaming.LimitPoolSizeToVRAM`) | Prevents streaming from using more than available VRAM (less stutter/crashes). | On=1 / Off=0 |
-| Texture pool MB (`r.Streaming.PoolSize`) | Texture pool size. Set per your VRAM (6-8GB: 2048, 8-10GB: 3072, 12GB: 4096). | Off=1000, Cons=3072, Bal=2048, Agr=1536, Ultra=1024 |
-| Mip Bias (`r.Streaming.MipBias`) | Forces lower mipmaps to save VRAM (can look blurrier). | Off=0, Cons=0, Bal=0, Agr=1, Ultra=2 |
+| Texture pool MB (`r.Streaming.PoolSize`) | Texture pool size. Set per your VRAM (6-8GB: 2048, 8-10GB: 3072, 12GB: 4096). | Off=1000 (`Game-managed`), Cons=3072 MB, Bal=2048 MB, Agr=1536 MB, Ultra=1024 MB |
+| Mip Bias (`r.Streaming.MipBias`) | Forces lower mipmaps to save VRAM (can look blurrier). | Off=0, Cons=0, Bal=0, Agr=1, Ultra=2 (Off/Cons/Bal grouped) |
 
 #### CPU / Latency — `Engine.ini` `[SystemSettings]`
 | Tweak (key) | What it does | Values/levels |
 |---|---|---|
 | One Frame Thread Lag (`r.OneFrameThreadLag`) | May improve smoothness; disable if you feel input lag. | Off/Cons/Bal=1, Agr/Ultra=0 |
 | Finish Current Frame (`r.FinishCurrentFrame`) | May stabilize frame pacing in some cases. | Off/Cons/Bal=0, Agr/Ultra=1 |
-| Anisotropic filtering (`r.MaxAnisotropy`) | Low impact. 16 = max. | Off=16, Cons=8, Bal=4, Agr=2, Ultra=0 |
+| Anisotropic filtering (`r.MaxAnisotropy`) | Low impact. 16 = max. Shown as a multiplier in the app. | Off=16x, Cons=8x, Bal=4x, Agr=2x, Ultra=0x |
 
 ### Presets
 - **Max performance (competitive, safe):** lowers the heaviest settings but keeps view distance at a conservative level so enemies aren't hidden.
