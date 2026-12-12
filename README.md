@@ -50,7 +50,7 @@ Herramienta para **Killing Floor 3** (UE5 / Nightfall) que ajusta únicamente ar
 | Efectos/partículas (`sg.EffectsQuality`) | Calidad de partículas/efectos. | 3 / 2 / 1 / 1 / 0 |
 | Follaje (`sg.FoliageQuality`) | Densidad/calidad de follaje. | 3 / 2 / 1 / 1 / 0 |
 | Calidad de sombreado (`sg.ShadingQuality`) | Calidad de materiales/shading. | 3 / 2 / 1 / 1 / 0 |
-| Distancia de visión (`sg.ViewDistanceQuality`) | Distancia de dibujado. **No bajar demasiado** (puede ocultar enemigos a lo lejos; no competitivo). | 3 / 2 / 2 / 1 / 1 |
+| Distancia de visión (`sg.ViewDistanceQuality`) | Distancia de dibujado. **Ultra = 0** (equivalente a Bajo en juego): máximo rendimiento con poco impacto visual. Para margen competitivo extra usa Conservador/Balanceado. | 3 / 2 / 2 / 1 / 0 |
 
 #### Rendimiento — `GameUserSettings.ini`
 | Ajuste (clave) | Qué hace | Valores |
@@ -115,6 +115,11 @@ Herramienta para **Killing Floor 3** (UE5 / Nightfall) que ajusta únicamente ar
 
 ---
 
+
+- **Nota Engine.ini:** la app marca Engine.ini como **Solo lectura** al aplicar/restaurar para evitar que el juego lo reinicie al cambiar ajustes dentro del juego. Al volver a aplicar, la app quita temporalmente el atributo para poder escribir.
+
+---
+
 ## English
 
 Tool for **Killing Floor 3** (UE5 / Nightfall) that adjusts only user `.ini` config files to improve FPS and reduce stutter, without touching game executables/assets (safe regarding Easy Anti-Cheat).
@@ -163,7 +168,7 @@ Tool for **Killing Floor 3** (UE5 / Nightfall) that adjusts only user `.ini` con
 | Effects/particles (`sg.EffectsQuality`) | Particle/effects quality. | 3 / 2 / 1 / 1 / 0 |
 | Foliage (`sg.FoliageQuality`) | Foliage density/quality. | 3 / 2 / 1 / 1 / 0 |
 | Shading quality (`sg.ShadingQuality`) | Material/shading quality. | 3 / 2 / 1 / 1 / 0 |
-| View distance (`sg.ViewDistanceQuality`) | Draw distance. **Do not lower too much** (can hide far enemies; not competitive). | 3 / 2 / 2 / 1 / 1 |
+| View distance (`sg.ViewDistanceQuality`) | Draw distance. **Ultra = 0** (equivalent to Low in-game): max performance with little visual impact. For extra competitive margin use Conservative/Balanced. | 3 / 2 / 2 / 1 / 0 |
 
 #### Performance — `GameUserSettings.ini`
 | Tweak (key) | What it does | Values |
@@ -225,6 +230,11 @@ Tool for **Killing Floor 3** (UE5 / Nightfall) that adjusts only user `.ini` con
 - **Balanced:** better FPS without degrading visuals too much.
 - **Conservative:** only stutter/annoying post-process changes.
 - **Restore safe values:** applies revert (Off) values to the selected tweaks.
+
+---
+
+
+- **Engine.ini note:** the app sets Engine.ini to **Read-only** after apply/restore so the game doesn't reset it when you change in-game settings. On the next apply, the app temporarily removes the attribute to write changes.
 
 ---
 

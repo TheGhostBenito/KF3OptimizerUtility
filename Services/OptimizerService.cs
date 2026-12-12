@@ -1,4 +1,4 @@
-﻿using KF3Optimizer.Models;
+using KF3Optimizer.Models;
 
 namespace KF3Optimizer.Services;
 
@@ -132,8 +132,17 @@ public sealed class OptimizerService
             gus.Save();
             eng.Save();
 
-            // Warn about read-only: our Save() clears it. Inform user.
-            result.Warnings.Add("Si antes marcaste los .ini como 'Solo lectura', esta herramienta quitó ese atributo para poder guardar. Puedes volver a marcarlo si quieres (no es necesario).");
+            // Make Engine.ini read-only to prevent the game from resetting our tweaks when in-game settings are changed.
+            try
+            {
+                TrySetReadOnly(_locator.EngineIniPath, true);
+                result.Changed.Add("Engine.ini marcado como Solo lectura (evita que el juego lo reinicie)");
+            }
+            catch (Exception exRo)
+            {
+                result.Warnings.Add("No se pudo marcar Engine.ini como Solo lectura: " + exRo.Message);
+            }
+
             result.Success = true;
             result.Message = $"Aplicado correctamente. {result.Changed.Count} cambios escritos.";
         }
@@ -162,7 +171,7 @@ public sealed class OptimizerService
             var eng = System.IO.Path.Combine(backupDir, "Engine.ini");
             int restored = 0;
             if (File.Exists(gus)) { CopyOver(gus, _locator.GameUserSettingsPath); restored++; result.Changed.Add("GameUserSettings.ini restaurado"); }
-            if (File.Exists(eng)) { CopyOver(eng, _locator.EngineIniPath); restored++; result.Changed.Add("Engine.ini restaurado"); }
+            if (File.Exists(eng)) { CopyOver(eng, _locator.EngineIniPath); restored++; result.Changed.Add("Engine.ini restaurado"); TrySetReadOnly(_locator.EngineIniPath, true); result.Changed.Add("Engine.ini marcado como Solo lectura"); }
 
             if (restored == 0)
             {
@@ -195,6 +204,15 @@ public sealed class OptimizerService
         if (!File.Exists(source)) return;
         var dest = System.IO.Path.Combine(backupDir, System.IO.Path.GetFileName(source));
         File.Copy(source, dest, overwrite: true);
+    }
+
+    private static void TrySetReadOnly(string path, bool readOnly)
+    {
+        if (!File.Exists(path)) return;
+        var attrs = File.GetAttributes(path);
+        var isReadOnly = (attrs & FileAttributes.ReadOnly) != 0;
+        if (readOnly && !isReadOnly) File.SetAttributes(path, attrs | FileAttributes.ReadOnly);
+        else if (!readOnly && isReadOnly) File.SetAttributes(path, attrs & ~FileAttributes.ReadOnly);
     }
 
     private static void CopyOver(string source, string dest)

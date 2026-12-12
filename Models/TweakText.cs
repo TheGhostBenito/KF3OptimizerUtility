@@ -1,4 +1,4 @@
-﻿namespace KF3Optimizer.Models;
+namespace KF3Optimizer.Models;
 
 public static class TweakText
 {
@@ -118,7 +118,7 @@ public static class TweakText
         ["sg.EffectsQuality"] = "Calidad de partículas/efectos. Impacto en GPU y claridad visual.",
         ["sg.FoliageQuality"] = "Densidad/calidad de follaje. Suele afectar poco en KF3 pero ayuda.",
         ["sg.ShadingQuality"] = "Calidad de materiales/shading.",
-        ["sg.ViewDistanceQuality"] = "Distancia de dibujado. NO se recomienda bajar mucho (puede ocultar enemigos a lo lejos).",
+        ["sg.ViewDistanceQuality"] = "Distancia de dibujado. En Ultra usa 0 (equivalente a Bajo en juego): máximo rendimiento con poco impacto visual. Si prefieres margen extra para visibilidad lejana, usa Conservador/Balanceado.",
         ["gus.bUseDynamicResolution"] = "Permite que el juego baje la resolución automáticamente para mantener FPS.",
         ["gus.FrameRateLimit"] = "Limita FPS para estabilidad. Usa 0 para sin límite, o un valor cercano a tu monitor.",
         ["eng.r.MotionBlurQuality"] = "Desactiva el desenfoque por movimiento (más claridad, menos costo). (Engine.ini [SystemSettings])",
@@ -158,7 +158,7 @@ public static class TweakText
         ["sg.EffectsQuality"] = "Particle/effects quality. Impacts GPU and visual clarity.",
         ["sg.FoliageQuality"] = "Foliage density/quality. Usually minor in KF3 but helps.",
         ["sg.ShadingQuality"] = "Material/shading quality.",
-        ["sg.ViewDistanceQuality"] = "Draw distance. NOT recommended to lower too much (can hide far enemies).",
+        ["sg.ViewDistanceQuality"] = "Draw distance. Ultra uses 0 (equivalent to Low in-game): max performance with little visual impact. If you want extra margin for far visibility, use Conservative/Balanced.",
         ["gus.bUseDynamicResolution"] = "Lets the game lower resolution automatically to maintain FPS.",
         ["gus.FrameRateLimit"] = "Limits FPS for stability. Use 0 for unlimited, or a value near your monitor refresh rate.",
         ["eng.r.MotionBlurQuality"] = "Disables motion blur (more clarity, less cost). (Engine.ini [SystemSettings])",

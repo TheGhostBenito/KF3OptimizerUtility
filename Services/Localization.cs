@@ -1,4 +1,4 @@
-﻿namespace KF3Optimizer.Services;
+namespace KF3Optimizer.Services;
 
 public enum AppLanguage
 {
@@ -56,7 +56,7 @@ public static class L
         ["ui.restore"] = "Restaurar",
         ["ui.hint"] = "Doble clic en una fila para cambiar el nivel del ajuste. Solo se muestran los niveles que cambian el valor real: los equivalentes se agrupan (ej. Off/Conservador/Balanceado). Marca/desmarca 'Aplicar' para incluirlo.",
         ["ui.status.ready"] = "Listo. Selecciona la carpeta del juego y aplica los ajustes.",
-        ["ui.notes"] = "Notas importantes:\r\n• SOLO modifica .ini de usuario (GameUserSettings.ini / Engine.ini). No toca .exe/.pak/EasyAntiCheat.\r\n• Cierra el juego antes de aplicar. No uses 'Solo lectura' en los .ini.\r\n• 'Distancia de visión' muy baja puede ocultar enemigos (no competitivo).\r\n• Ajustes de Streaming/VRAM ayudan a tirones por carga de texturas.\r\n• Si algo va mal, usa 'Restaurar backup'.",
+        ["ui.notes"] = "Notas importantes:\r\n• SOLO modifica .ini de usuario (GameUserSettings.ini / Engine.ini). No toca .exe/.pak/EasyAntiCheat.\r\n• Cierra el juego antes de aplicar. Al aplicar, Engine.ini se marca como 'Solo lectura' para que el juego no lo reinicie (GameUserSettings.ini no).\r\n• 'Distancia de visión' muy baja puede ocultar enemigos (no competitivo).\r\n• Ajustes de Streaming/VRAM ayudan a tirones por carga de texturas.\r\n• Si algo va mal, usa 'Restaurar backup'.",
         ["grid.apply"] = "Aplicar",
         ["grid.category"] = "Categoría",
         ["grid.tweak"] = "Ajuste",
@@ -133,7 +133,7 @@ public static class L
         ["ui.restore"] = "Restore",
         ["ui.hint"] = "Double-click a row to change the tweak level. Only levels that change the actual value are shown; equivalent ones are grouped (e.g. Off/Conservative/Balanced). Check/uncheck 'Apply' to include it.",
         ["ui.status.ready"] = "Ready. Select the game folder and apply tweaks.",
-        ["ui.notes"] = "Important notes:\r\n• ONLY modifies user .ini files (GameUserSettings.ini / Engine.ini). It does NOT touch .exe/.pak/EasyAntiCheat files.\r\n• Close the game before applying. Do not use 'Read-only' on the .ini files.\r\n• Very low 'View Distance' can hide far enemies (not competitive).\r\n• Streaming/VRAM options help with texture-loading stutters.\r\n• If something goes wrong, use 'Restore backup'.",
+        ["ui.notes"] = "Important notes:\r\n• ONLY modifies user .ini files (GameUserSettings.ini / Engine.ini). It does NOT touch .exe/.pak/EasyAntiCheat files.\r\n• Close the game before applying. Engine.ini is set to 'Read-only' after apply so the game won't reset it (GameUserSettings.ini is not).\r\n• Very low 'View Distance' can hide far enemies (not competitive).\r\n• Streaming/VRAM options help with texture-loading stutters.\r\n• If something goes wrong, use 'Restore backup'.",
         ["grid.apply"] = "Apply",
         ["grid.category"] = "Category",
         ["grid.tweak"] = "Tweak",

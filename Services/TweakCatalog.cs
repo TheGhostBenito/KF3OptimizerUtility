@@ -1,4 +1,4 @@
-﻿using KF3Optimizer.Models;
+using KF3Optimizer.Models;
 using System.Globalization;
 
 namespace KF3Optimizer.Services;
@@ -28,8 +28,8 @@ public static class TweakCatalog
                 off:"3", balanced:"1", ultra:"0"),
             Sg("sg.ShadingQuality", "Calidad de sombreado", "Calidad de materiales/shading.", "Calidad (Scalability)", 0, true,
                 off:"3", balanced:"1", ultra:"0"),
-            Sg("sg.ViewDistanceQuality", "Distancia de visión", "Distancia de dibujado. NO se recomienda bajar mucho (puede ocultar enemigos a lo lejos).", "Calidad (Scalability)", 2, false,
-                off:"3", balanced:"2", ultra:"1", noteSupportsLevels:true),
+            Sg("sg.ViewDistanceQuality", "Distancia de visión", "Distancia de dibujado. En Ultra usa 0 (equivalente a Bajo en juego): máximo rendimiento con poco impacto visual. Si prefieres margen extra para visibilidad lejana, usa Conservador/Balanceado.", "Calidad (Scalability)", 2, false,
+                off:"3", balanced:"2", ultra:"0", noteSupportsLevels:true),
 
             // --- GameUserSettings specific ---
             BoolGus("bUseDynamicResolution", "Resolución dinámica", "Permite que el juego baje la resolución automáticamente para mantener FPS.", "Rendimiento", 
