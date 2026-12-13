@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 
 namespace KF3Optimizer.Services;
 
@@ -20,26 +20,26 @@ public sealed class IniFile
 
     public string? Get(string section, string key)
     {
-        int secIdx = FindSection(section);
-        if (secIdx < 0) return null;
-        int end = FindSectionEnd(secIdx);
-        for (int i = secIdx + 1; i < end; i++)
+        int sectionIndex = FindSection(section);
+        if (sectionIndex < 0) return null;
+        int sectionEnd = FindSectionEnd(sectionIndex);
+        for (int i = sectionIndex + 1; i < sectionEnd; i++)
         {
             var line = _lines[i];
             if (IsCommentOrEmpty(line)) continue;
-            int eq = line.IndexOf('=');
-            if (eq <= 0) continue;
-            var k = line.Substring(0, eq).Trim();
-            if (k.Equals(key, StringComparison.OrdinalIgnoreCase))
-                return line.Substring(eq + 1).Trim();
+            int equalsIndex = line.IndexOf('=');
+            if (equalsIndex <= 0) continue;
+            var keyName = line.Substring(0, equalsIndex).Trim();
+            if (keyName.Equals(key, StringComparison.OrdinalIgnoreCase))
+                return line.Substring(equalsIndex + 1).Trim();
         }
         return null;
     }
 
     public void Set(string section, string key, string value)
     {
-        int secIdx = FindSection(section);
-        if (secIdx < 0)
+        int sectionIndex = FindSection(section);
+        if (sectionIndex < 0)
         {
             if (_lines.Count > 0 && !string.IsNullOrWhiteSpace(_lines[^1]))
                 _lines.Add("");
@@ -48,38 +48,38 @@ public sealed class IniFile
             return;
         }
 
-        int end = FindSectionEnd(secIdx);
-        for (int i = secIdx + 1; i < end; i++)
+        int sectionEnd = FindSectionEnd(sectionIndex);
+        for (int i = sectionIndex + 1; i < sectionEnd; i++)
         {
             var line = _lines[i];
             if (IsCommentOrEmpty(line)) continue;
-            int eq = line.IndexOf('=');
-            if (eq <= 0) continue;
-            var k = line.Substring(0, eq).Trim();
-            if (k.Equals(key, StringComparison.OrdinalIgnoreCase))
+            int equalsIndex = line.IndexOf('=');
+            if (equalsIndex <= 0) continue;
+            var keyName = line.Substring(0, equalsIndex).Trim();
+            if (keyName.Equals(key, StringComparison.OrdinalIgnoreCase))
             {
                 _lines[i] = $"{key}={value}";
                 return;
             }
         }
 
-        // Insert before next section (end)
-        _lines.Insert(end, $"{key}={value}");
+        // Insert before next section (sectionEnd)
+        _lines.Insert(sectionEnd, $"{key}={value}");
     }
 
     public bool Remove(string section, string key)
     {
-        int secIdx = FindSection(section);
-        if (secIdx < 0) return false;
-        int end = FindSectionEnd(secIdx);
-        for (int i = secIdx + 1; i < end; i++)
+        int sectionIndex = FindSection(section);
+        if (sectionIndex < 0) return false;
+        int sectionEnd = FindSectionEnd(sectionIndex);
+        for (int i = sectionIndex + 1; i < sectionEnd; i++)
         {
             var line = _lines[i];
             if (IsCommentOrEmpty(line)) continue;
-            int eq = line.IndexOf('=');
-            if (eq <= 0) continue;
-            var k = line.Substring(0, eq).Trim();
-            if (k.Equals(key, StringComparison.OrdinalIgnoreCase))
+            int equalsIndex = line.IndexOf('=');
+            if (equalsIndex <= 0) continue;
+            var keyName = line.Substring(0, equalsIndex).Trim();
+            if (keyName.Equals(key, StringComparison.OrdinalIgnoreCase))
             {
                 _lines.RemoveAt(i);
                 return true;
@@ -91,15 +91,15 @@ public sealed class IniFile
     public void Save(string? path = null)
     {
         var target = path ?? Path;
-        var dir = System.IO.Path.GetDirectoryName(target);
-        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        var directory = System.IO.Path.GetDirectoryName(target);
+        if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
 
         // If file is read-only, remove attribute temporarily
         if (File.Exists(target))
         {
-            var attrs = File.GetAttributes(target);
-            if ((attrs & FileAttributes.ReadOnly) != 0)
-                File.SetAttributes(target, attrs & ~FileAttributes.ReadOnly);
+            var attributes = File.GetAttributes(target);
+            if ((attributes & FileAttributes.ReadOnly) != 0)
+                File.SetAttributes(target, attributes & ~FileAttributes.ReadOnly);
         }
 
         File.WriteAllLines(target, _lines, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
@@ -119,8 +119,8 @@ public sealed class IniFile
     {
         for (int i = sectionIndex + 1; i < _lines.Count; i++)
         {
-            var t = _lines[i].Trim();
-            if (t.StartsWith("[") && t.EndsWith("]"))
+            var trimmedLine = _lines[i].Trim();
+            if (trimmedLine.StartsWith("[") && trimmedLine.EndsWith("]"))
                 return i;
         }
         return _lines.Count;
@@ -128,7 +128,7 @@ public sealed class IniFile
 
     private static bool IsCommentOrEmpty(string line)
     {
-        var t = line.Trim();
-        return t.Length == 0 || t.StartsWith(";") || t.StartsWith("#");
+        var trimmedLine = line.Trim();
+        return trimmedLine.Length == 0 || trimmedLine.StartsWith(";") || trimmedLine.StartsWith("#");
     }
 }

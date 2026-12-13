@@ -1,4 +1,4 @@
-﻿namespace KF3Optimizer;
+namespace KF3Optimizer;
 
 partial class Form1
 {

@@ -1,18 +1,34 @@
-﻿namespace KF3Optimizer.Models;
+using KF3Optimizer.Services;
 
-public static class TweakText
+namespace KF3Optimizer.Models;
+
+/// <summary>
+/// Nombres, descripciones y categorías bilingües de los ajustes de Killing Floor 3.
+/// </summary>
+public static class TweakLocalization
 {
-    public static string Name(string key) => KF3Optimizer.Services.L.Current == KF3Optimizer.Services.AppLanguage.EN
-        ? (EN_Names.TryGetValue(key, out var en) ? en : (ES_Names.TryGetValue(key, out var es) ? es : key))
-        : (ES_Names.TryGetValue(key, out var es2) ? es2 : (EN_Names.TryGetValue(key, out var en2) ? en2 : key));
+    public static string Name(string key)
+    {
+        var primary = Localization.Current == AppLanguage.EN ? EN_Names : ES_Names;
+        var fallback = Localization.Current == AppLanguage.EN ? ES_Names : EN_Names;
 
-    public static string Description(string key) => KF3Optimizer.Services.L.Current == KF3Optimizer.Services.AppLanguage.EN
-        ? (EN_Desc.TryGetValue(key, out var en) ? en : (ES_Desc.TryGetValue(key, out var es) ? es : ""))
-        : (ES_Desc.TryGetValue(key, out var es2) ? es2 : (EN_Desc.TryGetValue(key, out var en2) ? en2 : ""));
+        if (primary.TryGetValue(key, out var value)) return value;
+        return fallback.TryGetValue(key, out var fallbackValue) ? fallbackValue : key;
+    }
+
+    public static string Description(string key)
+    {
+        var primary = Localization.Current == AppLanguage.EN ? EN_Desc : ES_Desc;
+        var fallback = Localization.Current == AppLanguage.EN ? ES_Desc : EN_Desc;
+
+        if (primary.TryGetValue(key, out var value)) return value;
+        return fallback.TryGetValue(key, out var fallbackValue) ? fallbackValue : "";
+    }
 
     public static string Category(string categoryEs)
     {
-        if (KF3Optimizer.Services.L.Current != KF3Optimizer.Services.AppLanguage.EN) return categoryEs;
+        if (Localization.Current != AppLanguage.EN) return categoryEs;
+
         return categoryEs switch
         {
             "Calidad (Scalability)" => "Quality (Scalability)",
@@ -118,7 +134,7 @@ public static class TweakText
         ["sg.EffectsQuality"] = "Calidad de partículas/efectos. Impacto en GPU y claridad visual.",
         ["sg.FoliageQuality"] = "Densidad/calidad de follaje. Suele afectar poco en KF3 pero ayuda.",
         ["sg.ShadingQuality"] = "Calidad de materiales/shading.",
-        ["sg.ViewDistanceQuality"] = "Distancia de dibujado. NO se recomienda bajar mucho (puede ocultar enemigos a lo lejos).",
+        ["sg.ViewDistanceQuality"] = "Distancia de dibujado. En Ultra usa 0 (equivalente a Bajo en juego): máximo rendimiento con poco impacto visual. Si prefieres margen extra para visibilidad lejana, usa Conservador/Balanceado.",
         ["gus.bUseDynamicResolution"] = "Permite que el juego baje la resolución automáticamente para mantener FPS.",
         ["gus.FrameRateLimit"] = "Limita FPS para estabilidad. Usa 0 para sin límite, o un valor cercano a tu monitor.",
         ["eng.r.MotionBlurQuality"] = "Desactiva el desenfoque por movimiento (más claridad, menos costo). (Engine.ini [SystemSettings])",
@@ -158,7 +174,7 @@ public static class TweakText
         ["sg.EffectsQuality"] = "Particle/effects quality. Impacts GPU and visual clarity.",
         ["sg.FoliageQuality"] = "Foliage density/quality. Usually minor in KF3 but helps.",
         ["sg.ShadingQuality"] = "Material/shading quality.",
-        ["sg.ViewDistanceQuality"] = "Draw distance. NOT recommended to lower too much (can hide far enemies).",
+        ["sg.ViewDistanceQuality"] = "Draw distance. Ultra uses 0 (equivalent to Low in-game): max performance with little visual impact. If you want extra margin for far visibility, use Conservative/Balanced.",
         ["gus.bUseDynamicResolution"] = "Lets the game lower resolution automatically to maintain FPS.",
         ["gus.FrameRateLimit"] = "Limits FPS for stability. Use 0 for unlimited, or a value near your monitor refresh rate.",
         ["eng.r.MotionBlurQuality"] = "Disables motion blur (more clarity, less cost). (Engine.ini [SystemSettings])",

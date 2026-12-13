@@ -1,4 +1,5 @@
-﻿using KF3Optimizer.Models;
+using KF3Optimizer.Games;
+using KF3Optimizer.Models;
 using KF3Optimizer.Services;
 using System.Diagnostics;
 
@@ -6,27 +7,53 @@ namespace KF3Optimizer;
 
 public partial class Form1 : Form
 {
-    private readonly GameLocator _locator = new();
-    private readonly OptimizerService _optimizer;
-    private List<TweakOption> _tweaks = new();
-    private bool _updatingLang;
+    private readonly IGameProfile _gameProfile;
+    private readonly AppSettings _appSettings;
+    private readonly AppSettingsStore _settingsStore;
+    private readonly GameSettings _gameSettings;
+    private readonly GameLocator _gameLocator;
+    private readonly OptimizerService _optimizerService;
 
-    public Form1()
+    private List<TweakOption> _tweaks = new();
+    private bool _updatingLanguage;
+    private bool _suppressPersistence;
+
+    // Constructor sin parámetros requerido por el diseñador de Visual Studio.
+    public Form1() : this(GameProfileRegistry.Default, new AppSettings(), new AppSettingsStore())
+    {
+    }
+
+    public Form1(IGameProfile gameProfile, AppSettings appSettings, AppSettingsStore settingsStore)
     {
         InitializeComponent();
-        _optimizer = new OptimizerService(_locator);
 
-        // Defaults (designer holds layout; we set runtime defaults)
-        _txtGameDir.Text = GameLocator.DefaultGameDir;
-        _txtConfigDir.Text = GameLocator.DefaultConfigDir;
+        _gameProfile = gameProfile;
+        _appSettings = appSettings;
+        _settingsStore = settingsStore;
+        _gameSettings = appSettings.GetOrCreateGame(gameProfile.Id);
+        _gameSettings.Tweaks ??= new Dictionary<string, TweakState>();
+        _gameLocator = new GameLocator(gameProfile);
+        _optimizerService = new OptimizerService(_gameLocator);
 
-        LoadDefaults();
+        _txtGameDir.Text = _gameSettings.GameDirectory ?? _gameProfile.DefaultGameDirectory ?? "";
+        _txtConfigDir.Text = string.IsNullOrWhiteSpace(_gameSettings.ConfigDirectory)
+            ? gameProfile.DefaultConfigDirectory
+            : _gameSettings.ConfigDirectory;
+        _chkBackup.Checked = _gameSettings.CreateBackupBeforeApply;
+
+        bool isFirstRunForThisGame = _gameSettings.Tweaks.Count == 0;
+
+        LoadTweaks();
         ApplyLanguage();
+        RestoreSavedPresetSelection();
+        InitializeLocation(loadCurrentState: isFirstRunForThisGame);
+
+        FormClosing += Form1_FormClosing;
     }
 
     // Designer event handlers
     private void btnBrowseGame_Click(object? sender, EventArgs e) => BrowseGame();
-    private void btnDetect_Click(object? sender, EventArgs e) => DetectDefaults();
+    private void btnDetect_Click(object? sender, EventArgs e) => DetectGameLocation();
     private void btnBrowseCfg_Click(object? sender, EventArgs e) => BrowseConfig();
     private void btnOpenCfg_Click(object? sender, EventArgs e) => OpenConfigFolder();
     private void btnApplyPreset_Click(object? sender, EventArgs e) => ApplyPresetToList();
@@ -38,6 +65,7 @@ public partial class Form1 : Form
     private void cmbLang_SelectedIndexChanged(object? sender, EventArgs e) => ChangeLanguageFromUi();
     private void grid_CellDoubleClick(object? sender, DataGridViewCellEventArgs e) => Grid_CellDoubleClick(sender, e);
     private void grid_CellValueChanged(object? sender, DataGridViewCellEventArgs e) => Grid_CellValueChanged(sender, e);
+
     private void grid_CurrentCellDirtyStateChanged(object? sender, EventArgs e)
     {
         if (_grid.IsCurrentCellDirty) _grid.CommitEdit(DataGridViewDataErrorContexts.Commit);
@@ -45,91 +73,142 @@ public partial class Form1 : Form
 
     private void ChangeLanguageFromUi()
     {
-        if (_updatingLang) return;
-        var lang = _cmbLang.SelectedIndex == 1 ? AppLanguage.EN : AppLanguage.ES;
-        if (lang == L.Current) return;
-        L.Set(lang);
+        if (_updatingLanguage) return;
+
+        var language = _cmbLang.SelectedIndex == 1 ? AppLanguage.EN : AppLanguage.ES;
+        if (language == Localization.Current) return;
+
+        Localization.Set(language);
         ApplyLanguage();
+        PersistSettings();
     }
 
     private void ApplyLanguage()
     {
-        _updatingLang = true;
-        Text = L.Get("app.title");
-        _lblGame.Text = L.Get("ui.gameFolder");
-        _lblConfig.Text = L.Get("ui.configFolder");
-        _btnBrowseGame.Text = L.Get("ui.browse");
-        _btnBrowseCfg.Text = L.Get("ui.browse");
-        _btnDetect.Text = L.Get("ui.detect");
-        _btnOpenCfg.Text = L.Get("ui.openFolder");
-        _lblPreset.Text = L.Get("ui.preset");
-        _btnApplyPreset.Text = L.Get("ui.applyPreset");
-        _chkBackup.Text = L.Get("ui.backupAuto");
-        _lblLang.Text = L.Get("lang.menu");
-        _hint.Text = L.Get("ui.hint");
-        _btnApply.Text = L.Get("ui.apply");
-        _btnRefresh.Text = L.Get("ui.reload");
-        _btnOpenGame.Text = L.Get("ui.openGame");
-        _btnBackupNow.Text = L.Get("ui.backupNow");
-        _lblBackup.Text = L.Get("ui.backupLabel");
-        _btnRestore.Text = L.Get("ui.restore");
-        _notesBox.Text = L.Get("ui.notes");
-        _lblStatus.Text = L.Get("ui.status.ready");
+        _updatingLanguage = true;
+
+        Text = string.Format(Localization.Get("app.titleFormat"), AppInfo.Name, _gameProfile.DisplayName);
+
+        _lblGame.Text = Localization.Get("ui.gameFolder");
+        _lblConfig.Text = Localization.Get("ui.configFolder");
+        _btnBrowseGame.Text = Localization.Get("ui.browse");
+        _btnBrowseCfg.Text = Localization.Get("ui.browse");
+        _btnDetect.Text = Localization.Get("ui.detect");
+        _btnOpenCfg.Text = Localization.Get("ui.openFolder");
+        _lblPreset.Text = Localization.Get("ui.preset");
+        _btnApplyPreset.Text = Localization.Get("ui.applyPreset");
+        _chkBackup.Text = Localization.Get("ui.backupAuto");
+        _lblLang.Text = Localization.Get("lang.menu");
+        _hint.Text = Localization.Get("ui.hint");
+        _btnApply.Text = Localization.Get("ui.apply");
+        _btnRefresh.Text = Localization.Get("ui.reload");
+        _btnOpenGame.Text = Localization.Get("ui.openGame");
+        _btnBackupNow.Text = Localization.Get("ui.backupNow");
+        _lblBackup.Text = Localization.Get("ui.backupLabel");
+        _btnRestore.Text = Localization.Get("ui.restore");
+        _notesBox.Text = Localization.Get("ui.notes");
+        _lblStatus.Text = Localization.Get("ui.status.ready");
 
         // grid headers
-        if (_grid.Columns["colApply"] is { } c0) c0.HeaderText = L.Get("grid.apply");
-        if (_grid.Columns["colCategory"] is { } c1) c1.HeaderText = L.Get("grid.category");
-        if (_grid.Columns["colName"] is { } c2) c2.HeaderText = L.Get("grid.tweak");
-        if (_grid.Columns["colLevel"] is { } c3) c3.HeaderText = L.Get("grid.level");
-        if (_grid.Columns["colFile"] is { } c4) c4.HeaderText = L.Get("grid.file");
-        if (_grid.Columns["colKey"] is { } c5) c5.HeaderText = L.Get("grid.key");
-        if (_grid.Columns["colDesc"] is { } c6) c6.HeaderText = L.Get("grid.desc");
+        if (_grid.Columns["colApply"] is { } applyColumn) applyColumn.HeaderText = Localization.Get("grid.apply");
+        if (_grid.Columns["colCategory"] is { } categoryColumn) categoryColumn.HeaderText = Localization.Get("grid.category");
+        if (_grid.Columns["colName"] is { } nameColumn) nameColumn.HeaderText = Localization.Get("grid.tweak");
+        if (_grid.Columns["colLevel"] is { } levelColumn) levelColumn.HeaderText = Localization.Get("grid.level");
+        if (_grid.Columns["colFile"] is { } fileColumn) fileColumn.HeaderText = Localization.Get("grid.file");
+        if (_grid.Columns["colKey"] is { } keyColumn) keyColumn.HeaderText = Localization.Get("grid.key");
+        if (_grid.Columns["colDesc"] is { } descriptionColumn) descriptionColumn.HeaderText = Localization.Get("grid.desc");
 
         // preset items (preserve index)
-        var presetIndex = _cmbPreset.SelectedIndex < 0 ? 1 : _cmbPreset.SelectedIndex;
+        var presetIndex = _cmbPreset.SelectedIndex < 0 ? _gameSettings.SelectedPresetIndex : _cmbPreset.SelectedIndex;
         _cmbPreset.Items.Clear();
-        _cmbPreset.Items.Add(L.Get("preset.custom"));
-        _cmbPreset.Items.Add(L.Get("preset.max"));
-        _cmbPreset.Items.Add(L.Get("preset.balanced"));
-        _cmbPreset.Items.Add(L.Get("preset.conservative"));
-        _cmbPreset.Items.Add(L.Get("preset.revert"));
+        _cmbPreset.Items.Add(Localization.Get("preset.custom"));
+        _cmbPreset.Items.Add(Localization.Get("preset.max"));
+        _cmbPreset.Items.Add(Localization.Get("preset.balanced"));
+        _cmbPreset.Items.Add(Localization.Get("preset.conservative"));
+        _cmbPreset.Items.Add(Localization.Get("preset.revert"));
         _cmbPreset.SelectedIndex = Math.Clamp(presetIndex, 0, _cmbPreset.Items.Count - 1);
 
-        _cmbLang.SelectedIndex = L.Current == AppLanguage.EN ? 1 : 0;
-        _updatingLang = false;
+        _cmbLang.SelectedIndex = Localization.Current == AppLanguage.EN ? 1 : 0;
+        _updatingLanguage = false;
 
         RefreshRowsFromModels();
     }
 
-    private void LoadDefaults()
+    private void LoadTweaks()
     {
-        _tweaks = TweakCatalog.CreateDefaults();
+        _tweaks = _gameProfile.CreateTweaks().ToList();
+        ApplySavedTweakStates();
         BindGrid();
         RefreshBackups();
-        Log(L.Get("log.loaded") + GameLocator.DefaultGameDir);
-        Log(L.Get("log.defaultConfig") + GameLocator.DefaultConfigDir);
-        Log(L.Get("log.closeGame"));
-        DetectDefaults();
+
+        Log(Localization.Get("log.profileLoaded", _gameProfile.DisplayName));
+        if (string.IsNullOrWhiteSpace(_txtGameDir.Text))
+            Log(Localization.Get("log.noGameFolderSelected"));
+        Log(Localization.Get("log.defaultConfig") + _gameProfile.DefaultConfigDirectory);
+        Log(Localization.Get("log.closeGame"));
+    }
+
+    private void ApplySavedTweakStates()
+    {
+        foreach (var tweak in _tweaks)
+        {
+            if (!_gameSettings.Tweaks.TryGetValue(tweak.Key, out var state)) continue;
+
+            tweak.Enabled = state.Enabled;
+            if (Enum.IsDefined(typeof(OptimizationLevel), state.Level))
+                tweak.Level = state.Level;
+        }
+    }
+
+    private void RestoreSavedPresetSelection()
+    {
+        if (_cmbPreset.Items.Count == 0) return;
+
+        var presetIndex = Math.Clamp(_gameSettings.SelectedPresetIndex, 0, _cmbPreset.Items.Count - 1);
+
+        _suppressPersistence = true;
+        try
+        {
+            _cmbPreset.SelectedIndex = presetIndex;
+        }
+        finally
+        {
+            _suppressPersistence = false;
+        }
     }
 
     private void BindGrid()
     {
-        _grid.DataSource = null;
-        _grid.DataSource = _tweaks.Select(t => new TweakRow(t)).ToList();
+        _suppressPersistence = true;
+        try
+        {
+            _grid.DataSource = null;
+            _grid.DataSource = _tweaks.Select(tweak => new TweakGridRow(tweak)).ToList();
+        }
+        finally
+        {
+            _suppressPersistence = false;
+        }
     }
 
     private void RefreshRowsFromModels()
     {
         if (_tweaks.Count == 0) return;
+
         var scroll = _grid.FirstDisplayedScrollingRowIndex;
-        var selectedKey = (_grid.CurrentRow?.DataBoundItem as TweakRow)?.Model.Key;
+        var selectedKey = (_grid.CurrentRow?.DataBoundItem as TweakGridRow)?.Model.Key;
         BindGrid();
-        if (scroll >= 0 && scroll < _grid.RowCount) { try { _grid.FirstDisplayedScrollingRowIndex = scroll; } catch { } }
+
+        if (scroll >= 0 && scroll < _grid.RowCount)
+        {
+            try { _grid.FirstDisplayedScrollingRowIndex = scroll; } catch { }
+        }
+
         if (selectedKey != null)
         {
             foreach (DataGridViewRow row in _grid.Rows)
             {
-                if (row.DataBoundItem is TweakRow tr && tr.Model.Key == selectedKey)
+                if (row.DataBoundItem is TweakGridRow gridRow && gridRow.Model.Key == selectedKey)
                 {
                     row.Selected = true;
                     try { _grid.CurrentCell = row.Cells[0]; } catch { }
@@ -139,150 +218,220 @@ public partial class Form1 : Form
         }
     }
 
-    private void DetectDefaults()
+    private void InitializeLocation(bool loadCurrentState)
     {
         try
         {
-            if (_locator.ValidateGameDir(_txtGameDir.Text.Trim()))
+            var gameDir = _txtGameDir.Text.Trim();
+            if (!string.IsNullOrWhiteSpace(gameDir) && _gameLocator.ValidateGameDir(gameDir))
+                _gameLocator.SetGameDir(gameDir);
+
+            var configDir = _txtConfigDir.Text.Trim();
+            if (string.IsNullOrWhiteSpace(configDir) || !Directory.Exists(configDir))
             {
-                _locator.SetGameDir(_txtGameDir.Text.Trim());
+                configDir = _gameProfile.DefaultConfigDirectory;
+                _txtConfigDir.Text = configDir;
             }
-            else if (_locator.ValidateGameDir(GameLocator.DefaultGameDir))
-            {
-                _txtGameDir.Text = GameLocator.DefaultGameDir;
-                _locator.SetGameDir(GameLocator.DefaultGameDir);
-            }
-            _txtConfigDir.Text = _locator.ConfigDir;
-            _lblStatus.Text = string.Format(L.Get("status.gameConfig"), _locator.GameDir ?? "(n/a)", _locator.ConfigDir);
+
+            if (Directory.Exists(configDir))
+                _gameLocator.SetConfigDir(configDir);
+
+            _lblStatus.Text = string.Format(Localization.Get("status.gameConfig"),
+                _gameLocator.GameDir ?? Localization.Get("status.noGame"),
+                _gameLocator.ConfigDir);
+
             RefreshBackups();
-            RefreshCurrentState();
+
+            if (loadCurrentState)
+                RefreshCurrentState();
+            else
+                PersistSettings();
         }
         catch (Exception ex)
         {
-            Log(L.Get("log.detectError") + ex.Message);
+            Log(Localization.Get("log.detectError") + ex.Message);
+        }
+    }
+
+    private void DetectGameLocation()
+    {
+        try
+        {
+            var detectedGameDir = _gameProfile.DetectGameDirectory();
+            if (!string.IsNullOrWhiteSpace(detectedGameDir))
+            {
+                _txtGameDir.Text = detectedGameDir;
+                _gameLocator.SetGameDir(detectedGameDir);
+                Log(Localization.Get("log.gameDetected") + detectedGameDir);
+            }
+            else
+            {
+                Log(Localization.Get("log.gameDetectNotFound"));
+            }
+
+            InitializeLocation(loadCurrentState: true);
+        }
+        catch (Exception ex)
+        {
+            Log(Localization.Get("log.detectError") + ex.Message);
         }
     }
 
     private void BrowseGame()
     {
-        using var dlg = new FolderBrowserDialog { Description = L.Get("browse.game"), UseDescriptionForTitle = true, SelectedPath = _txtGameDir.Text };
-        if (dlg.ShowDialog(this) == DialogResult.OK)
+        using var dialog = new FolderBrowserDialog
         {
-            _txtGameDir.Text = dlg.SelectedPath;
-            try
-            {
-                _locator.SetGameDir(dlg.SelectedPath);
-                _txtConfigDir.Text = _locator.ConfigDir;
-                Log(L.Get("log.gameSet") + dlg.SelectedPath);
-                RefreshBackups();
-                RefreshCurrentState();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(this, ex.Message, L.Get("log.invalidFolder"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
+            Description = Localization.Get(_gameProfile.GameFolderBrowseDescriptionKey),
+            UseDescriptionForTitle = true,
+            SelectedPath = _txtGameDir.Text
+        };
+
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+        _txtGameDir.Text = dialog.SelectedPath;
+
+        try
+        {
+            _gameLocator.SetGameDir(dialog.SelectedPath);
+
+            if (string.IsNullOrWhiteSpace(_txtConfigDir.Text) || !Directory.Exists(_txtConfigDir.Text.Trim()))
+                _txtConfigDir.Text = _gameProfile.DefaultConfigDirectory;
+
+            if (Directory.Exists(_txtConfigDir.Text.Trim()))
+                _gameLocator.SetConfigDir(_txtConfigDir.Text.Trim());
+
+            Log(Localization.Get("log.gameSet") + dialog.SelectedPath);
+            RefreshBackups();
+            PersistSettings();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, Localization.Get("log.invalidFolder"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
     private void BrowseConfig()
     {
-        using var dlg = new FolderBrowserDialog { Description = L.Get("browse.config"), UseDescriptionForTitle = true, SelectedPath = _txtConfigDir.Text };
-        if (dlg.ShowDialog(this) == DialogResult.OK)
+        using var dialog = new FolderBrowserDialog
         {
-            _txtConfigDir.Text = dlg.SelectedPath;
-            try
-            {
-                _locator.SetConfigDir(dlg.SelectedPath);
-                Log(L.Get("log.configSet") + dlg.SelectedPath);
-                RefreshBackups();
-                RefreshCurrentState();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(this, ex.Message, L.Get("log.invalidFolder"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
+            Description = Localization.Get(_gameProfile.ConfigFolderBrowseDescriptionKey),
+            UseDescriptionForTitle = true,
+            SelectedPath = _txtConfigDir.Text
+        };
+
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+        _txtConfigDir.Text = dialog.SelectedPath;
+
+        try
+        {
+            _gameLocator.SetConfigDir(dialog.SelectedPath);
+            Log(Localization.Get("log.configSet") + dialog.SelectedPath);
+            RefreshBackups();
+            PersistSettings();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, Localization.Get("log.invalidFolder"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
     private void OpenConfigFolder()
     {
         var path = _txtConfigDir.Text.Trim();
-        if (Directory.Exists(path)) Process.Start(new ProcessStartInfo("explorer.exe", path) { UseShellExecute = true });
-        else MessageBox.Show(this, L.Get("msg.folderNotFound") + path);
+        if (Directory.Exists(path))
+            Process.Start(new ProcessStartInfo("explorer.exe", path) { UseShellExecute = true });
+        else
+            MessageBox.Show(this, Localization.Get("msg.folderNotFound") + path);
     }
 
     private void OpenGameFolder()
     {
         var path = _txtGameDir.Text.Trim();
-        if (Directory.Exists(path)) Process.Start(new ProcessStartInfo("explorer.exe", path) { UseShellExecute = true });
-        else MessageBox.Show(this, L.Get("msg.folderNotFound") + path);
+        if (Directory.Exists(path))
+            Process.Start(new ProcessStartInfo("explorer.exe", path) { UseShellExecute = true });
+        else
+            MessageBox.Show(this, Localization.Get("msg.folderNotFound") + path);
     }
 
     private void ApplyPresetToList()
     {
         var preset = _cmbPreset.SelectedIndex;
-        foreach (var t in _tweaks)
+
+        foreach (var tweak in _tweaks)
         {
             switch (preset)
             {
                 case 0: // custom
                     break;
                 case 1: // max performance
-                    ApplyMaxPerformancePreset(t);
+                    ApplyMaxPerformancePreset(tweak);
                     break;
                 case 2: // balanced
-                    ApplyBalancedPreset(t);
+                    ApplyBalancedPreset(tweak);
                     break;
                 case 3: // conservative
-                    ApplyConservativePreset(t);
+                    ApplyConservativePreset(tweak);
                     break;
                 case 4: // revert
-                    t.Enabled = true;
-                    t.Level = OptimizationLevel.Off;
+                    tweak.Enabled = true;
+                    tweak.Level = OptimizationLevel.Off;
                     break;
             }
         }
+
         RefreshRowsFromModels();
-        Log(L.Get("log.presetApplied"));
+        Log(Localization.Get("log.presetApplied"));
+        PersistSettings();
     }
 
-    private static void ApplyMaxPerformancePreset(TweakOption t)
+    private static void ApplyMaxPerformancePreset(TweakOption tweak)
     {
-        if (t.Key == "sg.ViewDistanceQuality") { t.Enabled = true; t.Level = OptimizationLevel.Conservative; return; } // 2
-        if (t.Key == "sg.TextureQuality") { t.Enabled = true; t.Level = OptimizationLevel.Balanced; return; } // 2
-        if (t.Key == "gus.FrameRateLimit") { t.Enabled = false; t.Level = OptimizationLevel.Off; return; }
-        if (t.Key == "eng.r.OneFrameThreadLag" || t.Key == "eng.r.FinishCurrentFrame") { t.Enabled = false; t.Level = OptimizationLevel.Off; return; }
-        if (t.Key == "eng.r.Streaming.PoolSize") { t.Enabled = true; t.Level = OptimizationLevel.Balanced; return; }
-        if (t.Key == "eng.r.Streaming.MipBias") { t.Enabled = false; t.Level = OptimizationLevel.Off; return; }
-        t.Enabled = t.EnabledByDefault || t.Category.Contains("Post-proceso") || t.Category.Contains("Sombras") || t.Category.Contains("Reflejos") || t.Category.Contains("Efectos") || t.Category.Contains("Streaming");
-        t.Level = t.SupportsLevels ? OptimizationLevel.Ultra : t.Level;
-        if (t.Key == "eng.r.Fog") { t.Enabled = false; t.Level = OptimizationLevel.Off; }
+        if (tweak.Key == "sg.ViewDistanceQuality") { tweak.Enabled = true; tweak.Level = OptimizationLevel.Conservative; return; } // 2
+        if (tweak.Key == "sg.TextureQuality") { tweak.Enabled = true; tweak.Level = OptimizationLevel.Balanced; return; } // 2
+        if (tweak.Key == "gus.FrameRateLimit") { tweak.Enabled = false; tweak.Level = OptimizationLevel.Off; return; }
+        if (tweak.Key == "eng.r.OneFrameThreadLag" || tweak.Key == "eng.r.FinishCurrentFrame") { tweak.Enabled = false; tweak.Level = OptimizationLevel.Off; return; }
+        if (tweak.Key == "eng.r.Streaming.PoolSize") { tweak.Enabled = true; tweak.Level = OptimizationLevel.Balanced; return; }
+        if (tweak.Key == "eng.r.Streaming.MipBias") { tweak.Enabled = false; tweak.Level = OptimizationLevel.Off; return; }
+
+        tweak.Enabled = tweak.EnabledByDefault || tweak.Category.Contains("Post-proceso") || tweak.Category.Contains("Sombras") || tweak.Category.Contains("Reflejos") || tweak.Category.Contains("Efectos") || tweak.Category.Contains("Streaming");
+        tweak.Level = tweak.SupportsLevels ? OptimizationLevel.Ultra : tweak.Level;
+
+        if (tweak.Key == "eng.r.Fog") { tweak.Enabled = false; tweak.Level = OptimizationLevel.Off; }
     }
 
-    private static void ApplyBalancedPreset(TweakOption t)
+    private static void ApplyBalancedPreset(TweakOption tweak)
     {
-        if (t.Key == "sg.ViewDistanceQuality") { t.Enabled = true; t.Level = OptimizationLevel.Off; return; }
-        if (t.Key == "sg.TextureQuality") { t.Enabled = true; t.Level = OptimizationLevel.Off; return; }
-        if (t.Key == "gus.FrameRateLimit") { t.Enabled = false; t.Level = OptimizationLevel.Off; return; }
-        if (t.Key.StartsWith("eng.r.MotionBlur") || t.Key.Contains("DepthOfField") || t.Key.Contains("LensFlare") || t.Key.Contains("FilmGrain") || t.Key.Contains("Chromatic") || t.Key.Contains("SceneColorFringe"))
-        { t.Enabled = true; t.Level = OptimizationLevel.Ultra; return; }
-        if (t.Category.Contains("Streaming")) { t.Enabled = true; t.Level = OptimizationLevel.Balanced; return; }
-        t.Enabled = true;
-        t.Level = t.SupportsLevels ? OptimizationLevel.Balanced : t.Level;
-        if (t.Key == "eng.r.MaxAnisotropy") { t.Enabled = false; t.Level = OptimizationLevel.Off; }
-        if (t.Key == "eng.r.OneFrameThreadLag" || t.Key == "eng.r.FinishCurrentFrame") { t.Enabled = false; t.Level = OptimizationLevel.Off; }
-        if (t.Key == "eng.r.Streaming.MipBias") { t.Enabled = false; t.Level = OptimizationLevel.Off; }
+        if (tweak.Key == "sg.ViewDistanceQuality") { tweak.Enabled = true; tweak.Level = OptimizationLevel.Off; return; }
+        if (tweak.Key == "sg.TextureQuality") { tweak.Enabled = true; tweak.Level = OptimizationLevel.Off; return; }
+        if (tweak.Key == "gus.FrameRateLimit") { tweak.Enabled = false; tweak.Level = OptimizationLevel.Off; return; }
+        if (tweak.Key.StartsWith("eng.r.MotionBlur") || tweak.Key.Contains("DepthOfField") || tweak.Key.Contains("LensFlare") || tweak.Key.Contains("FilmGrain") || tweak.Key.Contains("Chromatic") || tweak.Key.Contains("SceneColorFringe"))
+        {
+            tweak.Enabled = true;
+            tweak.Level = OptimizationLevel.Ultra;
+            return;
+        }
+        if (tweak.Category.Contains("Streaming")) { tweak.Enabled = true; tweak.Level = OptimizationLevel.Balanced; return; }
+
+        tweak.Enabled = true;
+        tweak.Level = tweak.SupportsLevels ? OptimizationLevel.Balanced : tweak.Level;
+
+        if (tweak.Key == "eng.r.MaxAnisotropy") { tweak.Enabled = false; tweak.Level = OptimizationLevel.Off; }
+        if (tweak.Key == "eng.r.OneFrameThreadLag" || tweak.Key == "eng.r.FinishCurrentFrame") { tweak.Enabled = false; tweak.Level = OptimizationLevel.Off; }
+        if (tweak.Key == "eng.r.Streaming.MipBias") { tweak.Enabled = false; tweak.Level = OptimizationLevel.Off; }
     }
 
-    private static void ApplyConservativePreset(TweakOption t)
+    private static void ApplyConservativePreset(TweakOption tweak)
     {
-        bool isStutter = t.Category.Contains("Streaming") || t.Key == "eng.r.DisableDistortion";
-        bool isAnnoying = t.Key.Contains("MotionBlur") || t.Key.Contains("DepthOfField") || t.Key.Contains("LensFlare") || t.Key.Contains("SceneColorFringe") || t.Key.Contains("FilmGrain") || t.Key == "eng.r.Tonemapper.GrainQuantization";
-        bool isDynRes = t.Key == "gus.bUseDynamicResolution";
-        t.Enabled = isStutter || isAnnoying || isDynRes;
-        t.Level = t.SupportsLevels ? OptimizationLevel.Conservative : OptimizationLevel.Ultra;
-        if (t.Key == "eng.r.Streaming.PoolSize") { t.Enabled = true; t.Level = OptimizationLevel.Balanced; }
-        if (t.Key == "eng.r.Streaming.LimitPoolSizeToVRAM") { t.Enabled = true; t.Level = OptimizationLevel.Ultra; }
+        bool isStutter = tweak.Category.Contains("Streaming") || tweak.Key == "eng.r.DisableDistortion";
+        bool isAnnoying = tweak.Key.Contains("MotionBlur") || tweak.Key.Contains("DepthOfField") || tweak.Key.Contains("LensFlare") || tweak.Key.Contains("SceneColorFringe") || tweak.Key.Contains("FilmGrain") || tweak.Key == "eng.r.Tonemapper.GrainQuantization";
+        bool isDynamicResolution = tweak.Key == "gus.bUseDynamicResolution";
+
+        tweak.Enabled = isStutter || isAnnoying || isDynamicResolution;
+        tweak.Level = tweak.SupportsLevels ? OptimizationLevel.Conservative : OptimizationLevel.Ultra;
+
+        if (tweak.Key == "eng.r.Streaming.PoolSize") { tweak.Enabled = true; tweak.Level = OptimizationLevel.Balanced; }
+        if (tweak.Key == "eng.r.Streaming.LimitPoolSizeToVRAM") { tweak.Enabled = true; tweak.Level = OptimizationLevel.Ultra; }
     }
 
     private void ApplySelected()
@@ -291,38 +440,43 @@ public partial class Form1 : Form
         {
             SyncFromGrid();
             EnsureLocator();
-            var (ok, problems) = _locator.CheckEnvironment();
-            var blocking = problems.Where(p => !p.Contains("Engine.ini")).ToList();
-            if (blocking.Count > 0)
+
+            var (ok, problems) = _gameLocator.CheckEnvironment();
+            if (!ok && problems.Count > 0)
             {
-                MessageBox.Show(this, L.Get("msg.reviewBefore") + string.Join("\n- ", blocking),
-                    L.Get("msg.missingReq"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                foreach (var p in problems) Log("[!] " + p);
+                MessageBox.Show(this, Localization.Get("msg.reviewBefore") + string.Join("\n- ", problems),
+                    Localization.Get("msg.missingReq"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+                foreach (var problem in problems) Log("[!] " + problem);
                 return;
             }
 
             var confirm = MessageBox.Show(this,
-                string.Format(L.Get("msg.confirmApply"), _locator.GameUserSettingsPath, _locator.EngineIniPath),
-                L.Get("msg.confirm"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                string.Format(Localization.Get("msg.confirmApply"), _gameLocator.GameUserSettingsPath, _gameLocator.EngineIniPath, _gameProfile.DisplayName),
+                Localization.Get("msg.confirm"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
             if (confirm != DialogResult.Yes) return;
 
-            var result = _optimizer.Apply(_tweaks, _chkBackup.Checked);
-            foreach (var c in result.Changed) Log("[OK] " + c);
-            foreach (var w in result.Warnings) Log("[WARN] " + w);
+            var result = _optimizerService.Apply(_tweaks, _chkBackup.Checked);
+
+            foreach (var change in result.Changed) Log("[OK] " + change);
+            foreach (var warning in result.Warnings) Log("[WARN] " + warning);
             Log(result.Message);
             if (result.BackupPath != null) Log("Backup: " + result.BackupPath);
+
             _lblStatus.Text = result.Message;
             RefreshBackups();
+            PersistSettings();
 
             MessageBox.Show(this, result.Message + (result.BackupPath != null ? "\n\nBackup: " + result.BackupPath : ""),
-                result.Success ? L.Get("msg.done") : L.Get("msg.error"),
+                result.Success ? Localization.Get("msg.done") : Localization.Get("msg.error"),
                 MessageBoxButtons.OK,
                 result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Error);
         }
         catch (Exception ex)
         {
-            Log(L.Get("log.error") + ex);
-            MessageBox.Show(this, ex.Message, L.Get("msg.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Log(Localization.Get("log.error") + ex);
+            MessageBox.Show(this, ex.Message, Localization.Get("msg.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -331,33 +485,34 @@ public partial class Form1 : Form
         try
         {
             EnsureLocator();
-            if (!Directory.Exists(_locator.ConfigDir))
+
+            if (!Directory.Exists(_gameLocator.ConfigDir))
             {
-                MessageBox.Show(this, L.Get("msg.configNotFound") + _locator.ConfigDir);
+                MessageBox.Show(this, Localization.Get("msg.configNotFound") + _gameLocator.ConfigDir);
                 return;
             }
-            var stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            var backupDir = System.IO.Path.Combine(_optimizer.BackupFolderRoot, stamp);
-            Directory.CreateDirectory(backupDir);
-            if (File.Exists(_locator.GameUserSettingsPath)) File.Copy(_locator.GameUserSettingsPath, Path.Combine(backupDir, "GameUserSettings.ini"), true);
-            if (File.Exists(_locator.EngineIniPath)) File.Copy(_locator.EngineIniPath, Path.Combine(backupDir, "Engine.ini"), true);
-            File.WriteAllText(Path.Combine(backupDir, "manifest.txt"), $"Manual backup {DateTime.Now:O}\nConfigDir={_locator.ConfigDir}\nGameDir={_locator.GameDir}\n");
-            Log(L.Get("log.backupCreated") + backupDir);
+
+            var backupDir = _optimizerService.CreateBackup();
+
+            Log(Localization.Get("log.backupCreated") + backupDir);
             RefreshBackups();
-            MessageBox.Show(this, L.Get("msg.backupCreated") + backupDir, L.Get("msg.backup"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, Localization.Get("msg.backupCreated") + backupDir, Localization.Get("msg.backup"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, L.Get("msg.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, ex.Message, Localization.Get("msg.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
     private void RefreshBackups()
     {
         _cmbBackup.Items.Clear();
-        foreach (var b in _optimizer.ListBackups())
-            _cmbBackup.Items.Add(b);
-        if (_cmbBackup.Items.Count > 0) _cmbBackup.SelectedIndex = 0;
+
+        foreach (var backup in _optimizerService.ListBackups())
+            _cmbBackup.Items.Add(backup);
+
+        if (_cmbBackup.Items.Count > 0)
+            _cmbBackup.SelectedIndex = 0;
     }
 
     private void RestoreSelectedBackup()
@@ -365,21 +520,32 @@ public partial class Form1 : Form
         try
         {
             EnsureLocator();
+
             if (_cmbBackup.SelectedItem is not string path)
             {
-                MessageBox.Show(this, L.Get("msg.noBackup"));
+                MessageBox.Show(this, Localization.Get("msg.noBackup"));
                 return;
             }
-            var confirm = MessageBox.Show(this, string.Format(L.Get("msg.confirmRestore"), path), L.Get("msg.restoreTitle"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
+            var confirm = MessageBox.Show(this,
+                string.Format(Localization.Get("msg.confirmRestore"), path),
+                Localization.Get("msg.restoreTitle"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
             if (confirm != DialogResult.Yes) return;
-            var result = _optimizer.RestoreBackup(path);
-            foreach (var c in result.Changed) Log("[OK] " + c);
+
+            var result = _optimizerService.RestoreBackup(path);
+
+            foreach (var change in result.Changed) Log("[OK] " + change);
             Log(result.Message);
-            MessageBox.Show(this, result.Message, result.Success ? L.Get("msg.restored") : L.Get("msg.error"), MessageBoxButtons.OK, result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Error);
+
+            MessageBox.Show(this, result.Message,
+                result.Success ? Localization.Get("msg.restored") : Localization.Get("msg.error"),
+                MessageBoxButtons.OK,
+                result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Error);
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, L.Get("msg.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, ex.Message, Localization.Get("msg.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -388,155 +554,219 @@ public partial class Form1 : Form
         try
         {
             EnsureLocator();
-            var gus = IniFile.Load(_locator.GameUserSettingsPath);
-            var eng = IniFile.Load(_locator.EngineIniPath);
+
+            var gameUserSettings = IniFile.Load(_gameLocator.GameUserSettingsPath);
+            var engineIni = IniFile.Load(_gameLocator.EngineIniPath);
             int found = 0;
-            foreach (var t in _tweaks)
+
+            foreach (var tweak in _tweaks)
             {
-                var target = t.TargetFile.Equals("Engine", StringComparison.OrdinalIgnoreCase) ? eng : gus;
-                var val = target.Get(t.Section, t.IniKey);
-                if (val != null)
+                var target = tweak.TargetFile.Equals("Engine", StringComparison.OrdinalIgnoreCase) ? engineIni : gameUserSettings;
+                var value = target.Get(tweak.Section, tweak.IniKey);
+
+                if (value != null)
                 {
                     found++;
-                    t.Enabled = true;
-                    t.Level = InferLevel(t, val);
+                    tweak.Enabled = true;
+                    tweak.Level = InferLevel(tweak, value);
                 }
             }
+
             RefreshRowsFromModels();
-            Log(string.Format(L.Get("log.stateRead"), found));
-            _lblStatus.Text = string.Format(L.Get("status.read"), found);
+            Log(string.Format(Localization.Get("log.stateRead"), found));
+            _lblStatus.Text = string.Format(Localization.Get("status.read"), found);
+            PersistSettings();
         }
         catch (Exception ex)
         {
-            Log(L.Get("log.stateReadFail") + ex.Message);
+            Log(Localization.Get("log.stateReadFail") + ex.Message);
         }
     }
 
-    private static OptimizationLevel InferLevel(TweakOption t, string value)
+    private static OptimizationLevel InferLevel(TweakOption tweak, string value)
     {
-        if (!t.SupportsLevels || t.ValueForLevel == null)
+        if (!tweak.SupportsLevels || tweak.ValueForLevel == null)
         {
-            if (string.Equals(value, t.OffValue, StringComparison.OrdinalIgnoreCase)) return OptimizationLevel.Off;
+            if (string.Equals(value, tweak.OffValue, StringComparison.OrdinalIgnoreCase)) return OptimizationLevel.Off;
             return OptimizationLevel.Ultra;
         }
-        foreach (OptimizationLevel lvl in Enum.GetValues(typeof(OptimizationLevel)))
+
+        foreach (OptimizationLevel level in Enum.GetValues(typeof(OptimizationLevel)))
         {
-            var v = t.ValueForLevel(lvl);
-            if (string.Equals(v?.Trim(), value.Trim(), StringComparison.OrdinalIgnoreCase))
-                return lvl;
+            var levelValue = tweak.ValueForLevel(level);
+            if (string.Equals(levelValue?.Trim(), value.Trim(), StringComparison.OrdinalIgnoreCase))
+                return level;
         }
-        if (int.TryParse(value.Trim(), out var n) && t.IniKey.StartsWith("sg."))
+
+        if (int.TryParse(value.Trim(), out var number) && tweak.IniKey.StartsWith("sg."))
         {
-            return n switch { 0 => OptimizationLevel.Ultra, 1 => OptimizationLevel.Aggressive, 2 => OptimizationLevel.Balanced, 3 => OptimizationLevel.Off, _ => OptimizationLevel.Off };
+            return number switch
+            {
+                0 => OptimizationLevel.Ultra,
+                1 => OptimizationLevel.Aggressive,
+                2 => OptimizationLevel.Balanced,
+                3 => OptimizationLevel.Off,
+                _ => OptimizationLevel.Off
+            };
         }
-        return t.DefaultLevel;
+
+        return tweak.DefaultLevel;
     }
 
     private void Grid_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
     {
         if (e.RowIndex < 0) return;
-        if (_grid.DataSource is not List<TweakRow> rows) return;
+        if (_grid.DataSource is not List<TweakGridRow> rows) return;
+
         var row = rows[e.RowIndex];
-        var t = row.Model;
-        if (!t.SupportsLevels)
+        var tweak = row.Model;
+
+        if (!tweak.SupportsLevels)
         {
-            t.Enabled = !t.Enabled;
+            tweak.Enabled = !tweak.Enabled;
             RefreshRowsFromModels();
+            PersistSettings();
             return;
         }
 
         // Cycle only through levels that actually change the written value.
-        var groups = BuildLevelGroups(t);
-        var index = groups.FindIndex(g => g.Levels.Contains(t.Level));
+        var groups = BuildLevelGroups(tweak);
+        var index = groups.FindIndex(group => group.Levels.Contains(tweak.Level));
         var next = groups[(index + 1) % groups.Count];
-        t.Level = next.Levels[0];
+        tweak.Level = next.Levels[0];
+
         RefreshRowsFromModels();
+        PersistSettings();
     }
 
     private sealed class LevelGroup
     {
         public List<OptimizationLevel> Levels { get; } = new();
         public string Value { get; }
+
         public LevelGroup(string value) => Value = value;
     }
 
     // Groups consecutive levels that write the exact same value, so the UI can
     // show them together (e.g. MipBias Off/Cons/Bal = 0) and skip them when cycling.
-    private static List<LevelGroup> BuildLevelGroups(TweakOption t)
+    private static List<LevelGroup> BuildLevelGroups(TweakOption tweak)
     {
         var groups = new List<LevelGroup>();
-        foreach (var lvl in Enum.GetValues<OptimizationLevel>())
+
+        foreach (var level in Enum.GetValues<OptimizationLevel>())
         {
-            var value = t.ValueForLevel?.Invoke(lvl) ?? t.OffValue ?? "";
+            var value = tweak.ValueForLevel?.Invoke(level) ?? tweak.OffValue ?? "";
+
             if (groups.Count > 0 && string.Equals(groups[^1].Value, value, StringComparison.OrdinalIgnoreCase))
             {
-                groups[^1].Levels.Add(lvl);
+                groups[^1].Levels.Add(level);
             }
             else
             {
                 var group = new LevelGroup(value);
-                group.Levels.Add(lvl);
+                group.Levels.Add(level);
                 groups.Add(group);
             }
         }
+
         return groups;
     }
 
-    private static string LevelGroupLabel(TweakOption t, LevelGroup group)
+    private static string LevelGroupLabel(TweakOption tweak, LevelGroup group)
     {
-        if (t.ShowValueInLevel)
+        if (tweak.ShowValueInLevel)
         {
-            if (group.Levels.Count == 1 && group.Levels[0] == OptimizationLevel.Off && !string.IsNullOrEmpty(t.OffLabelKey))
-                return L.Get(t.OffLabelKey);
-            var value = t.ValueDisplay != null ? t.ValueDisplay(group.Value) : group.Value;
-            return value + t.ValueUnit;
+            if (group.Levels.Count == 1 && group.Levels[0] == OptimizationLevel.Off && !string.IsNullOrEmpty(tweak.OffLabelKey))
+                return Localization.Get(tweak.OffLabelKey);
+
+            var value = tweak.ValueDisplay != null ? tweak.ValueDisplay(group.Value) : group.Value;
+            return value + tweak.ValueUnit;
         }
-        return string.Join("/", group.Levels.Select(L.LevelName));
+
+        return string.Join("/", group.Levels.Select(Localization.GetLevelName));
     }
 
     private void Grid_CellValueChanged(object? sender, DataGridViewCellEventArgs e)
     {
         if (e.RowIndex < 0) return;
-        SyncFromGrid();
+        PersistSettings();
     }
 
     private void SyncFromGrid()
     {
-        if (_grid.DataSource is not List<TweakRow> rows) return;
-        foreach (var r in rows) r.ApplyToModel();
+        if (_grid.DataSource is not List<TweakGridRow> rows) return;
+
+        foreach (var row in rows)
+            row.ApplyToModel();
     }
 
     private void EnsureLocator()
     {
         var gameDir = _txtGameDir.Text.Trim();
-        var cfgDir = _txtConfigDir.Text.Trim();
-        if (!string.IsNullOrWhiteSpace(gameDir) && Directory.Exists(gameDir))
+        var configDir = _txtConfigDir.Text.Trim();
+
+        if (!string.IsNullOrWhiteSpace(gameDir))
         {
-            if (_locator.ValidateGameDir(gameDir)) _locator.SetGameDir(gameDir);
-            else _locator.SetGameDir(gameDir); // will throw with clear message
+            if (!_gameLocator.ValidateGameDir(gameDir))
+                throw new DirectoryNotFoundException(Localization.Get("error.invalidGameFolder", _gameProfile.DisplayName));
+
+            _gameLocator.SetGameDir(gameDir);
         }
-        if (!string.IsNullOrWhiteSpace(cfgDir))
-            _locator.SetConfigDir(cfgDir);
+
+        if (!string.IsNullOrWhiteSpace(configDir))
+            _gameLocator.SetConfigDir(configDir);
     }
 
-    private void Log(string msg)
+    private void PersistSettings()
     {
-        var line = $"[{DateTime.Now:HH:mm:ss}] {msg}";
+        if (_suppressPersistence) return;
+
+        try
+        {
+            SyncFromGrid();
+
+            _gameSettings.GameDirectory = string.IsNullOrWhiteSpace(_txtGameDir.Text) ? null : _txtGameDir.Text.Trim();
+            _gameSettings.ConfigDirectory = string.IsNullOrWhiteSpace(_txtConfigDir.Text) ? null : _txtConfigDir.Text.Trim();
+            _gameSettings.SelectedPresetIndex = _cmbPreset.SelectedIndex >= 0 ? _cmbPreset.SelectedIndex : 0;
+            _gameSettings.CreateBackupBeforeApply = _chkBackup.Checked;
+            _gameSettings.Tweaks = _tweaks.ToDictionary(
+                tweak => tweak.Key,
+                tweak => new TweakState { Enabled = tweak.Enabled, Level = tweak.Level });
+
+            _appSettings.LastGameId = _gameProfile.Id;
+            _appSettings.Language = Localization.Current;
+
+            _settingsStore.Save(_appSettings);
+        }
+        catch (Exception ex)
+        {
+            Log(Localization.Get("log.settingsSaveFail") + ex.Message);
+        }
+    }
+
+    private void Form1_FormClosing(object? sender, FormClosingEventArgs e)
+    {
+        PersistSettings();
+    }
+
+    private void Log(string message)
+    {
+        var line = $"[{DateTime.Now:HH:mm:ss}] {message}";
         _txtLog.AppendText(line + Environment.NewLine);
     }
 
-    private sealed class TweakRow
+    private sealed class TweakGridRow
     {
         public TweakOption Model { get; }
         public bool Enabled { get; set; }
-        public string Category => TweakText.Category(Model.Category);
-        public string Name => TweakText.Name(Model.Key);
+        public string Category => TweakLocalization.Category(Model.Category);
+        public string Name => TweakLocalization.Name(Model.Key);
         public string LevelText { get; private set; } = "";
         public string TargetFile => Model.TargetFile == "Engine" ? "Engine.ini" : "GameUserSettings.ini";
         public string IniKey => Model.IniKey;
-        public string Description => TweakText.Description(Model.Key);
+        public string Description => TweakLocalization.Description(Model.Key);
 
-        public TweakRow(TweakOption model)
+        public TweakGridRow(TweakOption model)
         {
             Model = model;
             Enabled = model.Enabled;
@@ -546,13 +776,15 @@ public partial class Form1 : Form
         public void Refresh()
         {
             Enabled = Model.Enabled;
+
             if (!Model.SupportsLevels)
             {
-                LevelText = L.Get("level.onoff");
+                LevelText = Localization.Get("level.onoff");
                 return;
             }
+
             var groups = BuildLevelGroups(Model);
-            var group = groups.FirstOrDefault(g => g.Levels.Contains(Model.Level)) ?? groups[0];
+            var group = groups.FirstOrDefault(candidate => candidate.Levels.Contains(Model.Level)) ?? groups[0];
             LevelText = LevelGroupLabel(Model, group);
         }
 
