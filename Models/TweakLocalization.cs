@@ -1,18 +1,34 @@
+using KF3Optimizer.Services;
+
 namespace KF3Optimizer.Models;
 
-public static class TweakText
+/// <summary>
+/// Nombres, descripciones y categorías bilingües de los ajustes de Killing Floor 3.
+/// </summary>
+public static class TweakLocalization
 {
-    public static string Name(string key) => KF3Optimizer.Services.L.Current == KF3Optimizer.Services.AppLanguage.EN
-        ? (EN_Names.TryGetValue(key, out var en) ? en : (ES_Names.TryGetValue(key, out var es) ? es : key))
-        : (ES_Names.TryGetValue(key, out var es2) ? es2 : (EN_Names.TryGetValue(key, out var en2) ? en2 : key));
+    public static string Name(string key)
+    {
+        var primary = Localization.Current == AppLanguage.EN ? EN_Names : ES_Names;
+        var fallback = Localization.Current == AppLanguage.EN ? ES_Names : EN_Names;
 
-    public static string Description(string key) => KF3Optimizer.Services.L.Current == KF3Optimizer.Services.AppLanguage.EN
-        ? (EN_Desc.TryGetValue(key, out var en) ? en : (ES_Desc.TryGetValue(key, out var es) ? es : ""))
-        : (ES_Desc.TryGetValue(key, out var es2) ? es2 : (EN_Desc.TryGetValue(key, out var en2) ? en2 : ""));
+        if (primary.TryGetValue(key, out var value)) return value;
+        return fallback.TryGetValue(key, out var fallbackValue) ? fallbackValue : key;
+    }
+
+    public static string Description(string key)
+    {
+        var primary = Localization.Current == AppLanguage.EN ? EN_Desc : ES_Desc;
+        var fallback = Localization.Current == AppLanguage.EN ? ES_Desc : EN_Desc;
+
+        if (primary.TryGetValue(key, out var value)) return value;
+        return fallback.TryGetValue(key, out var fallbackValue) ? fallbackValue : "";
+    }
 
     public static string Category(string categoryEs)
     {
-        if (KF3Optimizer.Services.L.Current != KF3Optimizer.Services.AppLanguage.EN) return categoryEs;
+        if (Localization.Current != AppLanguage.EN) return categoryEs;
+
         return categoryEs switch
         {
             "Calidad (Scalability)" => "Quality (Scalability)",

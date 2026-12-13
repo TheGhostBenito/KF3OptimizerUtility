@@ -1,3 +1,5 @@
+using KF3Optimizer.Models;
+
 namespace KF3Optimizer.Services;
 
 public enum AppLanguage
@@ -6,35 +8,40 @@ public enum AppLanguage
     EN
 }
 
-public static class L
+/// <summary>
+/// Textos de la interfaz en español/inglés. El nombre es descriptivo para que se pueda
+/// reutilizar como componente al añadir más juegos.
+/// </summary>
+public static class Localization
 {
     public static AppLanguage Current { get; private set; } = AppLanguage.ES;
 
-    public static void Set(AppLanguage lang) => Current = lang;
+    public static void Set(AppLanguage language) => Current = language;
 
     public static string Get(string key)
     {
         if (EN.TryGetValue(key, out var en) && Current == AppLanguage.EN) return en;
         if (ES.TryGetValue(key, out var es)) return es;
-        // fallback: try EN then key
-        if (EN.TryGetValue(key, out var en2)) return en2;
+        if (EN.TryGetValue(key, out var fallbackEn)) return fallbackEn;
         return key;
     }
 
-    // Helper for level names
-    public static string LevelName(Models.OptimizationLevel lvl) => lvl switch
+    public static string Get(string key, params object?[] args) => string.Format(Get(key), args);
+
+    public static string GetLevelName(OptimizationLevel level) => level switch
     {
-        Models.OptimizationLevel.Off => Get("level.off"),
-        Models.OptimizationLevel.Conservative => Get("level.conservative"),
-        Models.OptimizationLevel.Balanced => Get("level.balanced"),
-        Models.OptimizationLevel.Aggressive => Get("level.aggressive"),
-        Models.OptimizationLevel.Ultra => Get("level.ultra"),
-        _ => lvl.ToString()
+        OptimizationLevel.Off => Get("level.off"),
+        OptimizationLevel.Conservative => Get("level.conservative"),
+        OptimizationLevel.Balanced => Get("level.balanced"),
+        OptimizationLevel.Aggressive => Get("level.aggressive"),
+        OptimizationLevel.Ultra => Get("level.ultra"),
+        _ => level.ToString()
     };
 
     private static readonly Dictionary<string, string> ES = new()
     {
         ["app.title"] = "KF3 Optimizer - Killing Floor 3 (ajustes seguros .ini)",
+        ["app.titleFormat"] = "{0} - {1} (ajustes seguros .ini)",
         ["lang.select.title"] = "Idioma / Language",
         ["lang.select.prompt"] = "Selecciona un idioma / Select a language",
         ["lang.spanish"] = "Español",
@@ -78,9 +85,13 @@ public static class L
         ["level.noLimit"] = "Sin límite",
         ["level.onoff"] = "(on/off)",
         ["log.loaded"] = "Herramienta cargada. Directorio de juego por defecto: ",
+        ["log.profileLoaded"] = "Perfil de juego: {0}",
+        ["log.noGameFolderSelected"] = "No hay carpeta de juego seleccionada. Usa 'Examinar...' o 'Detectar'.",
         ["log.defaultConfig"] = "Config por defecto: ",
         ["log.closeGame"] = "IMPORTANTE: Cierra el juego antes de aplicar cambios.",
         ["log.detectError"] = "Error al detectar: ",
+        ["log.gameDetected"] = "Juego detectado automáticamente: ",
+        ["log.gameDetectNotFound"] = "No se detectó automáticamente la carpeta del juego. Usa 'Examinar...' para seleccionarla.",
         ["log.gameSet"] = "Carpeta de juego establecida: ",
         ["log.configSet"] = "Carpeta de config establecida: ",
         ["log.invalidFolder"] = "Carpeta inválida",
@@ -88,10 +99,27 @@ public static class L
         ["log.stateRead"] = "Estado leído. {0} ajustes encontrados en los .ini actuales.",
         ["log.stateReadFail"] = "No se pudo leer estado: ",
         ["log.backupCreated"] = "Backup manual creado: ",
+        ["log.engineIniReadOnly"] = "Engine.ini marcado como Solo lectura (evita que el juego lo reinicie)",
+        ["log.gusRestored"] = "GameUserSettings.ini restaurado",
+        ["log.engineRestored"] = "Engine.ini restaurado",
+        ["log.engineMarkedReadOnly"] = "Engine.ini marcado como Solo lectura",
+        ["log.settingsSaveFail"] = "No se pudieron guardar los ajustes de la app: ",
         ["log.error"] = "ERROR: ",
+        ["error.invalidGameFolder"] = "La carpeta no parece ser la instalación de {0}.",
+        ["error.gameFolderNotSelected"] = "No se ha seleccionado una carpeta de juego válida.",
+        ["error.requiredFileMissing"] = "No se encontró {0} en la carpeta del juego.",
+        ["error.requiredSubfolderMissing"] = "No se encontró la carpeta {0} dentro del juego.",
+        ["error.configFolderMissing"] = "No existe la carpeta de configuración: {0}",
+        ["error.gameUserSettingsMissing"] = "No se encontró {0} en: {1}",
+        ["error.noTweaks"] = "No hay ajustes para aplicar.",
+        ["error.applyFailed"] = "Error al aplicar: {0}",
+        ["error.backupFolderMissing"] = "La carpeta de backup no existe.",
+        ["error.backupEmpty"] = "El backup no contiene archivos .ini para restaurar.",
+        ["error.restoreFailed"] = "Error al restaurar: {0}",
+        ["error.engineIniReadOnly"] = "No se pudo marcar Engine.ini como Solo lectura: {0}",
         ["msg.reviewBefore"] = "Revisa lo siguiente antes de aplicar:\n- ",
         ["msg.missingReq"] = "Faltan requisitos",
-        ["msg.confirmApply"] = "Se aplicarán los ajustes seleccionados a:\n{0}\n{1}\n\nRecomendación: cierra Killing Floor 3 antes de continuar.\n\n¿Continuar?",
+        ["msg.confirmApply"] = "Se aplicarán los ajustes seleccionados a:\n{0}\n{1}\n\nRecomendación: cierra {2} antes de continuar.\n\n¿Continuar?",
         ["msg.confirm"] = "Confirmar",
         ["msg.done"] = "Listo",
         ["msg.error"] = "Error",
@@ -102,8 +130,11 @@ public static class L
         ["msg.confirmRestore"] = "Se restaurará este backup:\n{0}\n\n¿Continuar?",
         ["msg.restoreTitle"] = "Restaurar backup",
         ["msg.restored"] = "Restaurado",
+        ["msg.applySuccess"] = "Aplicado correctamente. {0} cambios escritos.",
+        ["msg.backupRestored"] = "Backup restaurado ({0} archivo/s).",
         ["msg.folderNotFound"] = "La carpeta no existe: ",
         ["status.gameConfig"] = "Juego: {0} | Config: {1}",
+        ["status.noGame"] = "(sin seleccionar)",
         ["status.read"] = "Estado leído desde config. {0} ajustes detectados.",
         ["browse.game"] = "Selecciona la carpeta de instalación de Killing Floor 3 (Nightfall)",
         ["browse.config"] = "Selecciona la carpeta de configuración (WindowsClient)",
@@ -112,6 +143,7 @@ public static class L
     private static readonly Dictionary<string, string> EN = new()
     {
         ["app.title"] = "KF3 Optimizer - Killing Floor 3 (safe .ini tweaks)",
+        ["app.titleFormat"] = "{0} - {1} (safe .ini tweaks)",
         ["lang.select.title"] = "Language / Idioma",
         ["lang.select.prompt"] = "Select a language / Selecciona un idioma",
         ["lang.spanish"] = "Español",
@@ -155,9 +187,13 @@ public static class L
         ["level.noLimit"] = "Unlimited",
         ["level.onoff"] = "(on/off)",
         ["log.loaded"] = "Tool loaded. Default game directory: ",
+        ["log.profileLoaded"] = "Game profile: {0}",
+        ["log.noGameFolderSelected"] = "No game folder selected. Use 'Browse...' or 'Detect'.",
         ["log.defaultConfig"] = "Default config: ",
         ["log.closeGame"] = "IMPORTANT: Close the game before applying changes.",
         ["log.detectError"] = "Detection error: ",
+        ["log.gameDetected"] = "Game detected automatically: ",
+        ["log.gameDetectNotFound"] = "The game folder was not detected automatically. Use 'Browse...' to select it.",
         ["log.gameSet"] = "Game folder set: ",
         ["log.configSet"] = "Config folder set: ",
         ["log.invalidFolder"] = "Invalid folder",
@@ -165,10 +201,27 @@ public static class L
         ["log.stateRead"] = "State read. {0} tweaks found in current .ini files.",
         ["log.stateReadFail"] = "Could not read state: ",
         ["log.backupCreated"] = "Manual backup created: ",
+        ["log.engineIniReadOnly"] = "Engine.ini marked as Read-only (prevents the game from resetting it)",
+        ["log.gusRestored"] = "GameUserSettings.ini restored",
+        ["log.engineRestored"] = "Engine.ini restored",
+        ["log.engineMarkedReadOnly"] = "Engine.ini marked as Read-only",
+        ["log.settingsSaveFail"] = "Could not save app settings: ",
         ["log.error"] = "ERROR: ",
+        ["error.invalidGameFolder"] = "The folder does not look like the {0} installation.",
+        ["error.gameFolderNotSelected"] = "No valid game folder has been selected.",
+        ["error.requiredFileMissing"] = "Could not find {0} in the game folder.",
+        ["error.requiredSubfolderMissing"] = "Could not find the {0} folder inside the game.",
+        ["error.configFolderMissing"] = "Config folder does not exist: {0}",
+        ["error.gameUserSettingsMissing"] = "Could not find {0} at: {1}",
+        ["error.noTweaks"] = "There are no tweaks to apply.",
+        ["error.applyFailed"] = "Error while applying: {0}",
+        ["error.backupFolderMissing"] = "The backup folder does not exist.",
+        ["error.backupEmpty"] = "The backup does not contain .ini files to restore.",
+        ["error.restoreFailed"] = "Error while restoring: {0}",
+        ["error.engineIniReadOnly"] = "Could not mark Engine.ini as Read-only: {0}",
         ["msg.reviewBefore"] = "Please check the following before applying:\n- ",
         ["msg.missingReq"] = "Missing requirements",
-        ["msg.confirmApply"] = "The selected tweaks will be applied to:\n{0}\n{1}\n\nRecommendation: close Killing Floor 3 before continuing.\n\nContinue?",
+        ["msg.confirmApply"] = "The selected tweaks will be applied to:\n{0}\n{1}\n\nRecommendation: close {2} before continuing.\n\nContinue?",
         ["msg.confirm"] = "Confirm",
         ["msg.done"] = "Done",
         ["msg.error"] = "Error",
@@ -179,8 +232,11 @@ public static class L
         ["msg.confirmRestore"] = "This backup will be restored:\n{0}\n\nContinue?",
         ["msg.restoreTitle"] = "Restore backup",
         ["msg.restored"] = "Restored",
+        ["msg.applySuccess"] = "Applied successfully. {0} changes written.",
+        ["msg.backupRestored"] = "Backup restored ({0} file/s).",
         ["msg.folderNotFound"] = "Folder does not exist: ",
         ["status.gameConfig"] = "Game: {0} | Config: {1}",
+        ["status.noGame"] = "(not selected)",
         ["status.read"] = "State read from config. {0} tweaks detected.",
         ["browse.game"] = "Select the Killing Floor 3 (Nightfall) installation folder",
         ["browse.config"] = "Select the config folder (WindowsClient)",

@@ -1,29 +1,33 @@
-﻿namespace KF3Optimizer;
+using KF3Optimizer.Games;
+using KF3Optimizer.Services;
+
+namespace KF3Optimizer;
 
 static class Program
 {
     /// <summary>
-    ///  The main entry point for the application.
+    /// Punto de entrada: carga preferencias, pide idioma y abre el perfil de juego guardado.
     /// </summary>
     [STAThread]
     static void Main()
     {
         ApplicationConfiguration.Initialize();
 
-        using (var lang = new LanguageSelectForm())
+        var settingsStore = new AppSettingsStore();
+        var settings = settingsStore.Load();
+
+        using (var languageDialog = new LanguageSelectForm(settings.Language))
         {
-            var result = lang.ShowDialog();
-            if (result == DialogResult.OK)
-            {
-                Services.L.Set(lang.SelectedLanguage);
-            }
-            else
-            {
-                // Default to Spanish if closed
-                Services.L.Set(Services.AppLanguage.ES);
-            }
+            var result = languageDialog.ShowDialog();
+            settings.Language = result == DialogResult.OK ? languageDialog.SelectedLanguage : AppLanguage.ES;
         }
 
-        Application.Run(new Form1());
+        Localization.Set(settings.Language);
+
+        var gameProfile = GameProfileRegistry.FindById(settings.LastGameId) ?? GameProfileRegistry.Default;
+        settings.LastGameId = gameProfile.Id;
+        settingsStore.Save(settings);
+
+        Application.Run(new Form1(gameProfile, settings, settingsStore));
     }
 }

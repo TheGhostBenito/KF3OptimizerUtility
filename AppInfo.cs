@@ -1,4 +1,4 @@
-﻿namespace KF3Optimizer;
+namespace KF3Optimizer;
 
 internal static class AppInfo
 {

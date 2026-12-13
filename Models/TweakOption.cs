@@ -1,4 +1,4 @@
-﻿namespace KF3Optimizer.Models;
+namespace KF3Optimizer.Models;
 
 public enum OptimizationLevel
 {
@@ -43,7 +43,7 @@ public sealed class TweakOption
 
     public TweakOption CloneWithState()
     {
-        var c = (TweakOption)MemberwiseClone();
-        return c;
+        var clone = (TweakOption)MemberwiseClone();
+        return clone;
     }
 }
