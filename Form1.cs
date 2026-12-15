@@ -16,7 +16,14 @@ public partial class Form1 : Form
 
     private List<TweakOption> _tweaks = new();
     private bool _updatingLanguage;
+    private bool _updatingGameSelector;
     private bool _suppressPersistence;
+
+    /// <summary>
+    /// Perfil solicitado desde el selector de juego. Program lo usa para reabrir la ventana
+    /// con el perfil nuevo sin perder el estado guardado del juego anterior.
+    /// </summary>
+    public IGameProfile? RequestedGameProfile { get; private set; }
 
     // Constructor sin parámetros requerido por el diseñador de Visual Studio.
     public Form1() : this(GameProfileRegistry.Default, new AppSettings(), new AppSettingsStore())
@@ -41,6 +48,7 @@ public partial class Form1 : Form
             : _gameSettings.ConfigDirectory;
         _chkBackup.Checked = _gameSettings.CreateBackupBeforeApply;
 
+        InitializeGameSelector();
         bool isFirstRunForThisGame = _gameSettings.Tweaks.Count == 0;
 
         LoadTweaks();
@@ -63,8 +71,40 @@ public partial class Form1 : Form
     private void btnOpenGame_Click(object? sender, EventArgs e) => OpenGameFolder();
     private void btnRestore_Click(object? sender, EventArgs e) => RestoreSelectedBackup();
     private void cmbLang_SelectedIndexChanged(object? sender, EventArgs e) => ChangeLanguageFromUi();
+    private void cmbGame_SelectedIndexChanged(object? sender, EventArgs e) => ChangeGameFromUi();
     private void grid_CellDoubleClick(object? sender, DataGridViewCellEventArgs e) => Grid_CellDoubleClick(sender, e);
     private void grid_CellValueChanged(object? sender, DataGridViewCellEventArgs e) => Grid_CellValueChanged(sender, e);
+
+    private void InitializeGameSelector()
+    {
+        _updatingGameSelector = true;
+        try
+        {
+            _cmbGame.DataSource = null;
+            _cmbGame.DataSource = GameProfileRegistry.All.ToList();
+            _cmbGame.DisplayMember = nameof(IGameProfile.DisplayName);
+            _cmbGame.ValueMember = nameof(IGameProfile.Id);
+            _cmbGame.SelectedItem = GameProfileRegistry.All
+                .FirstOrDefault(profile => profile.Id.Equals(_gameProfile.Id, StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            _updatingGameSelector = false;
+        }
+    }
+
+    private void ChangeGameFromUi()
+    {
+        if (_updatingGameSelector) return;
+        if (_cmbGame.SelectedItem is not IGameProfile selected) return;
+        if (selected.Id.Equals(_gameProfile.Id, StringComparison.OrdinalIgnoreCase)) return;
+
+        // Guarda selección/rutas/preset del juego actual y deja que Program reabra la
+        // ventana con el perfil nuevo. El estado del juego anterior no se toca.
+        PersistSettings();
+        RequestedGameProfile = selected;
+        Close();
+    }
 
     private void grid_CurrentCellDirtyStateChanged(object? sender, EventArgs e)
     {
@@ -90,6 +130,7 @@ public partial class Form1 : Form
         Text = string.Format(Localization.Get("app.titleFormat"), AppInfo.Name, _gameProfile.DisplayName);
 
         _lblGame.Text = Localization.Get("ui.gameFolder");
+        _lblGameSelect.Text = Localization.Get("ui.gameSelect");
         _lblConfig.Text = Localization.Get("ui.configFolder");
         _btnBrowseGame.Text = Localization.Get("ui.browse");
         _btnBrowseCfg.Text = Localization.Get("ui.browse");
@@ -106,7 +147,7 @@ public partial class Form1 : Form
         _btnBackupNow.Text = Localization.Get("ui.backupNow");
         _lblBackup.Text = Localization.Get("ui.backupLabel");
         _btnRestore.Text = Localization.Get("ui.restore");
-        _notesBox.Text = Localization.Get("ui.notes");
+        _notesBox.Text = Localization.Get(_gameProfile.NoteKey);
         _lblStatus.Text = Localization.Get("ui.status.ready");
 
         // grid headers
@@ -424,7 +465,7 @@ public partial class Form1 : Form
     private static void ApplyConservativePreset(TweakOption tweak)
     {
         bool isStutter = tweak.Category.Contains("Streaming") || tweak.Key == "eng.r.DisableDistortion";
-        bool isAnnoying = tweak.Key.Contains("MotionBlur") || tweak.Key.Contains("DepthOfField") || tweak.Key.Contains("LensFlare") || tweak.Key.Contains("SceneColorFringe") || tweak.Key.Contains("FilmGrain") || tweak.Key == "eng.r.Tonemapper.GrainQuantization";
+        bool isAnnoying = tweak.Key.Contains("MotionBlur") || tweak.Key.Contains("DepthOfField") || tweak.Key.Contains("LensFlare") || tweak.Key.Contains("SceneColorFringe") || tweak.Key.Contains("Chromatic") || tweak.Key.Contains("FilmGrain") || tweak.Key == "eng.r.Tonemapper.GrainQuantization";
         bool isDynamicResolution = tweak.Key == "gus.bUseDynamicResolution";
 
         tweak.Enabled = isStutter || isAnnoying || isDynamicResolution;
@@ -452,7 +493,10 @@ public partial class Form1 : Form
             }
 
             var confirm = MessageBox.Show(this,
-                string.Format(Localization.Get("msg.confirmApply"), _gameLocator.GameUserSettingsPath, _gameLocator.EngineIniPath, _gameProfile.DisplayName),
+                string.Format(Localization.Get("msg.confirmApply"),
+                    _gameLocator.GameUserSettingsPath,
+                    _gameProfile.SupportsEngineIni ? _gameLocator.EngineIniPath : Localization.Get("status.engineNotUsed"),
+                    _gameProfile.DisplayName),
                 Localization.Get("msg.confirm"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
             if (confirm != DialogResult.Yes) return;
@@ -556,12 +600,18 @@ public partial class Form1 : Form
             EnsureLocator();
 
             var gameUserSettings = IniFile.Load(_gameLocator.GameUserSettingsPath);
-            var engineIni = IniFile.Load(_gameLocator.EngineIniPath);
+            IniFile? engineIni = _gameProfile.SupportsEngineIni
+                ? IniFile.Load(_gameLocator.EngineIniPath)
+                : null;
             int found = 0;
 
             foreach (var tweak in _tweaks)
             {
-                var target = tweak.TargetFile.Equals("Engine", StringComparison.OrdinalIgnoreCase) ? engineIni : gameUserSettings;
+                var target = tweak.TargetFile.Equals("Engine", StringComparison.OrdinalIgnoreCase)
+                    ? engineIni
+                    : gameUserSettings;
+                if (target == null) continue;
+
                 var value = target.Get(tweak.Section, tweak.IniKey);
 
                 if (value != null)

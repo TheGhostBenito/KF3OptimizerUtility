@@ -19,6 +19,8 @@ partial class Form1
     {
         root = new TableLayoutPanel();
         top = new TableLayoutPanel();
+        _lblGameSelect = new Label();
+        _cmbGame = new ComboBox();
         _lblGame = new Label();
         _txtGameDir = new TextBox();
         _btnBrowseGame = new Button();
@@ -81,7 +83,7 @@ partial class Form1
         root.Margin = new Padding(0);
         root.Name = "root";
         root.RowCount = 5;
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 120F));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 152F));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 170F));
@@ -96,33 +98,58 @@ partial class Form1
         top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         top.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110F));
         top.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110F));
-        top.Controls.Add(_lblGame, 0, 0);
-        top.Controls.Add(_txtGameDir, 1, 0);
-        top.Controls.Add(_btnBrowseGame, 2, 0);
-        top.Controls.Add(_btnDetect, 3, 0);
-        top.Controls.Add(_lblConfig, 0, 1);
-        top.Controls.Add(_txtConfigDir, 1, 1);
-        top.Controls.Add(_btnBrowseCfg, 2, 1);
-        top.Controls.Add(_btnOpenCfg, 3, 1);
-        top.Controls.Add(_lblPreset, 0, 2);
-        top.Controls.Add(presetPanel, 1, 2);
+        top.Controls.Add(_lblGameSelect, 0, 0);
+        top.Controls.Add(_cmbGame, 1, 0);
+        top.Controls.Add(_lblGame, 0, 1);
+        top.Controls.Add(_txtGameDir, 1, 1);
+        top.Controls.Add(_btnBrowseGame, 2, 1);
+        top.Controls.Add(_btnDetect, 3, 1);
+        top.Controls.Add(_lblConfig, 0, 2);
+        top.Controls.Add(_txtConfigDir, 1, 2);
+        top.Controls.Add(_btnBrowseCfg, 2, 2);
+        top.Controls.Add(_btnOpenCfg, 3, 2);
+        top.Controls.Add(_lblPreset, 0, 3);
+        top.Controls.Add(presetPanel, 1, 3);
         top.Dock = DockStyle.Fill;
         top.Location = new Point(0, 0);
         top.Margin = new Padding(0);
         top.Name = "top";
         top.Padding = new Padding(10, 10, 10, 0);
-        top.RowCount = 3;
+        top.RowCount = 4;
         top.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
         top.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
         top.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
-        top.Size = new Size(1204, 120);
+        top.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
+        top.Size = new Size(1204, 152);
         top.TabIndex = 0;
+        // 
+        // _lblGameSelect
+        // 
+        _lblGameSelect.Anchor = AnchorStyles.Left;
+        _lblGameSelect.AutoSize = true;
+        _lblGameSelect.Location = new Point(13, 18);
+        _lblGameSelect.Name = "_lblGameSelect";
+        _lblGameSelect.Size = new Size(42, 15);
+        _lblGameSelect.TabIndex = 10;
+        _lblGameSelect.Text = "Juego:";
+        // 
+        // _cmbGame
+        // 
+        top.SetColumnSpan(_cmbGame, 3);
+        _cmbGame.Dock = DockStyle.Fill;
+        _cmbGame.DropDownStyle = ComboBoxStyle.DropDownList;
+        _cmbGame.FormattingEnabled = true;
+        _cmbGame.Location = new Point(163, 13);
+        _cmbGame.Name = "_cmbGame";
+        _cmbGame.Size = new Size(1028, 23);
+        _cmbGame.TabIndex = 11;
+        _cmbGame.SelectedIndexChanged += cmbGame_SelectedIndexChanged;
         // 
         // _lblGame
         // 
         _lblGame.Anchor = AnchorStyles.Left;
         _lblGame.AutoSize = true;
-        _lblGame.Location = new Point(13, 18);
+        _lblGame.Location = new Point(13, 50);
         _lblGame.Name = "_lblGame";
         _lblGame.Size = new Size(103, 15);
         _lblGame.TabIndex = 0;
@@ -131,7 +158,7 @@ partial class Form1
         // _txtGameDir
         // 
         _txtGameDir.Dock = DockStyle.Fill;
-        _txtGameDir.Location = new Point(163, 13);
+        _txtGameDir.Location = new Point(163, 45);
         _txtGameDir.Name = "_txtGameDir";
         _txtGameDir.Size = new Size(808, 23);
         _txtGameDir.TabIndex = 1;
@@ -139,7 +166,7 @@ partial class Form1
         // _btnBrowseGame
         // 
         _btnBrowseGame.Dock = DockStyle.Fill;
-        _btnBrowseGame.Location = new Point(977, 13);
+        _btnBrowseGame.Location = new Point(977, 45);
         _btnBrowseGame.Name = "_btnBrowseGame";
         _btnBrowseGame.Size = new Size(104, 26);
         _btnBrowseGame.TabIndex = 2;
@@ -150,7 +177,7 @@ partial class Form1
         // _btnDetect
         // 
         _btnDetect.Dock = DockStyle.Fill;
-        _btnDetect.Location = new Point(1087, 13);
+        _btnDetect.Location = new Point(1087, 45);
         _btnDetect.Name = "_btnDetect";
         _btnDetect.Size = new Size(104, 26);
         _btnDetect.TabIndex = 3;
@@ -162,7 +189,7 @@ partial class Form1
         // 
         _lblConfig.Anchor = AnchorStyles.Left;
         _lblConfig.AutoSize = true;
-        _lblConfig.Location = new Point(13, 50);
+        _lblConfig.Location = new Point(13, 82);
         _lblConfig.Name = "_lblConfig";
         _lblConfig.Size = new Size(112, 15);
         _lblConfig.TabIndex = 4;
@@ -171,7 +198,7 @@ partial class Form1
         // _txtConfigDir
         // 
         _txtConfigDir.Dock = DockStyle.Fill;
-        _txtConfigDir.Location = new Point(163, 45);
+        _txtConfigDir.Location = new Point(163, 77);
         _txtConfigDir.Name = "_txtConfigDir";
         _txtConfigDir.Size = new Size(808, 23);
         _txtConfigDir.TabIndex = 5;
@@ -179,7 +206,7 @@ partial class Form1
         // _btnBrowseCfg
         // 
         _btnBrowseCfg.Dock = DockStyle.Fill;
-        _btnBrowseCfg.Location = new Point(977, 45);
+        _btnBrowseCfg.Location = new Point(977, 77);
         _btnBrowseCfg.Name = "_btnBrowseCfg";
         _btnBrowseCfg.Size = new Size(104, 26);
         _btnBrowseCfg.TabIndex = 6;
@@ -190,7 +217,7 @@ partial class Form1
         // _btnOpenCfg
         // 
         _btnOpenCfg.Dock = DockStyle.Fill;
-        _btnOpenCfg.Location = new Point(1087, 45);
+        _btnOpenCfg.Location = new Point(1087, 77);
         _btnOpenCfg.Name = "_btnOpenCfg";
         _btnOpenCfg.Size = new Size(104, 26);
         _btnOpenCfg.TabIndex = 7;
@@ -202,7 +229,7 @@ partial class Form1
         // 
         _lblPreset.Anchor = AnchorStyles.Left;
         _lblPreset.AutoSize = true;
-        _lblPreset.Location = new Point(13, 89);
+        _lblPreset.Location = new Point(13, 121);
         _lblPreset.Name = "_lblPreset";
         _lblPreset.Size = new Size(79, 15);
         _lblPreset.TabIndex = 8;
@@ -217,7 +244,7 @@ partial class Form1
         presetPanel.Controls.Add(_lblLang);
         presetPanel.Controls.Add(_cmbLang);
         presetPanel.Dock = DockStyle.Fill;
-        presetPanel.Location = new Point(160, 74);
+        presetPanel.Location = new Point(160, 106);
         presetPanel.Margin = new Padding(0);
         presetPanel.Name = "presetPanel";
         presetPanel.Size = new Size(1034, 46);
@@ -281,7 +308,7 @@ partial class Form1
         // 
         _hint.AutoEllipsis = true;
         _hint.Dock = DockStyle.Fill;
-        _hint.Location = new Point(0, 120);
+        _hint.Location = new Point(0, 152);
         _hint.Margin = new Padding(0);
         _hint.Name = "_hint";
         _hint.Padding = new Padding(10, 6, 10, 0);
@@ -297,14 +324,14 @@ partial class Form1
         _grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
         _grid.Columns.AddRange(new DataGridViewColumn[] { colApply, colCategory, colName, colLevel, colFile, colKey, colDesc });
         _grid.Dock = DockStyle.Fill;
-        _grid.Location = new Point(10, 148);
+        _grid.Location = new Point(10, 180);
         _grid.Margin = new Padding(10, 0, 10, 6);
         _grid.MinimumSize = new Size(0, 200);
         _grid.MultiSelect = false;
         _grid.Name = "_grid";
         _grid.RowHeadersVisible = false;
         _grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        _grid.Size = new Size(1184, 399);
+        _grid.Size = new Size(1184, 367);
         _grid.TabIndex = 2;
         _grid.CellDoubleClick += grid_CellDoubleClick;
         _grid.CellValueChanged += grid_CellValueChanged;
@@ -558,6 +585,8 @@ partial class Form1
 
     private TableLayoutPanel root;
     private TableLayoutPanel top;
+    private Label _lblGameSelect;
+    private ComboBox _cmbGame;
     private Label _lblGame;
     private TextBox _txtGameDir;
     private Button _btnBrowseGame;

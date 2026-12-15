@@ -25,9 +25,25 @@ static class Program
         Localization.Set(settings.Language);
 
         var gameProfile = GameProfileRegistry.FindById(settings.LastGameId) ?? GameProfileRegistry.Default;
-        settings.LastGameId = gameProfile.Id;
-        settingsStore.Save(settings);
 
-        Application.Run(new Form1(gameProfile, settings, settingsStore));
+        // El selector de juego cierra la ventana y solicita otro perfil; reabrimos con el
+        // estado persistido para no perder rutas/presets/selecciones del juego anterior.
+        while (true)
+        {
+            settings.LastGameId = gameProfile.Id;
+            settingsStore.Save(settings);
+
+            using var form = new Form1(gameProfile, settings, settingsStore);
+            Application.Run(form);
+
+            var requestedProfile = form.RequestedGameProfile;
+            if (requestedProfile == null ||
+                requestedProfile.Id.Equals(gameProfile.Id, StringComparison.OrdinalIgnoreCase))
+            {
+                break;
+            }
+
+            gameProfile = requestedProfile;
+        }
     }
 }

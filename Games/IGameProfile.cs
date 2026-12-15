@@ -25,6 +25,15 @@ public interface IGameProfile
     string GameUserSettingsFileName { get; }
     string EngineIniFileName { get; }
 
+    /// <summary>Clave de localización con las notas específicas del juego.</summary>
+    string NoteKey { get; }
+
+    /// <summary>Indica si el juego admite un Engine.ini de usuario modificable.</summary>
+    bool SupportsEngineIni { get; }
+
+    /// <summary>Indica si Engine.ini debe marcarse como Solo lectura tras aplicar/restaurar.</summary>
+    bool MakeEngineIniReadOnly { get; }
+
     bool ValidateGameDirectory(string directory);
 
     /// <summary>Busca la instalación en ubicaciones conocidas (por ejemplo, bibliotecas de Steam).</summary>

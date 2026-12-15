@@ -77,14 +77,17 @@ public sealed class OptimizerService
         Directory.CreateDirectory(backupDir);
 
         BackupIfExists(_gameLocator.GameUserSettingsPath, backupDir);
-        BackupIfExists(_gameLocator.EngineIniPath, backupDir);
+
+        if (_gameLocator.Profile.SupportsEngineIni)
+            BackupIfExists(_gameLocator.EngineIniPath, backupDir);
 
         File.WriteAllText(System.IO.Path.Combine(backupDir, "manifest.txt"),
             $"{AppInfo.Name} backup\n" +
             $"Game: {_gameLocator.Profile.DisplayName}\n" +
             $"Date: {DateTime.Now:O}\n" +
             $"ConfigDir: {_gameLocator.ConfigDir}\n" +
-            $"GameDir: {_gameLocator.GameDir}\n");
+            $"GameDir: {_gameLocator.GameDir}\n" +
+            $"Engine.ini used: {_gameLocator.Profile.SupportsEngineIni}\n");
 
         return backupDir;
     }
@@ -109,15 +112,18 @@ public sealed class OptimizerService
                 result.BackupPath = CreateBackup();
 
             var gameUserSettings = IniFile.Load(_gameLocator.GameUserSettingsPath);
-            var engineIni = IniFile.Load(_gameLocator.EngineIniPath);
+            IniFile? engineIni = _gameLocator.Profile.SupportsEngineIni
+                ? IniFile.Load(_gameLocator.EngineIniPath)
+                : null;
 
             foreach (var tweak in list)
             {
                 if (!tweak.Enabled) continue; // unchecked = do not touch this key
 
-                var target = tweak.TargetFile.Equals("Engine", StringComparison.OrdinalIgnoreCase)
-                    ? engineIni
-                    : gameUserSettings;
+                var isEngineTweak = tweak.TargetFile.Equals("Engine", StringComparison.OrdinalIgnoreCase);
+                if (isEngineTweak && engineIni == null) continue;
+
+                var target = isEngineTweak ? engineIni! : gameUserSettings;
 
                 var value = tweak.ValueForLevel != null ? tweak.ValueForLevel(tweak.Level) : tweak.OffValue;
                 if (value == null) continue;
@@ -129,18 +135,22 @@ public sealed class OptimizerService
             }
 
             gameUserSettings.Save();
-            engineIni.Save();
+            if (engineIni != null)
+                engineIni.Save();
 
             // Make Engine.ini read-only to prevent the game from resetting our tweaks when
             // in-game settings are changed. IniFile.Save() clears it temporarily when needed.
-            try
+            if (engineIni != null && _gameLocator.Profile.MakeEngineIniReadOnly)
             {
-                TrySetReadOnly(_gameLocator.EngineIniPath, true);
-                result.Changed.Add(Localization.Get("log.engineIniReadOnly"));
-            }
-            catch (Exception readOnlyError)
-            {
-                result.Warnings.Add(Localization.Get("error.engineIniReadOnly", readOnlyError.Message));
+                try
+                {
+                    TrySetReadOnly(_gameLocator.EngineIniPath, true);
+                    result.Changed.Add(Localization.Get("log.engineIniReadOnly"));
+                }
+                catch (Exception readOnlyError)
+                {
+                    result.Warnings.Add(Localization.Get("error.engineIniReadOnly", readOnlyError.Message));
+                }
             }
 
             result.Success = true;
@@ -179,14 +189,17 @@ public sealed class OptimizerService
                 result.Changed.Add(Localization.Get("log.gusRestored"));
             }
 
-            if (File.Exists(engineIniBackup))
+            if (File.Exists(engineIniBackup) && _gameLocator.Profile.SupportsEngineIni)
             {
                 CopyOver(engineIniBackup, _gameLocator.EngineIniPath);
                 restored++;
                 result.Changed.Add(Localization.Get("log.engineRestored"));
 
-                TrySetReadOnly(_gameLocator.EngineIniPath, true);
-                result.Changed.Add(Localization.Get("log.engineMarkedReadOnly"));
+                if (_gameLocator.Profile.MakeEngineIniReadOnly)
+                {
+                    TrySetReadOnly(_gameLocator.EngineIniPath, true);
+                    result.Changed.Add(Localization.Get("log.engineMarkedReadOnly"));
+                }
             }
 
             if (restored == 0)

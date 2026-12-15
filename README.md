@@ -6,14 +6,20 @@
 
 ### Descripción
 
-Herramienta para **Killing Floor 3** (UE5 / Nightfall) que modifica exclusivamente los archivos de configuración `.ini` del usuario para mejorar los FPS y reducir los tirones (stutter), sin tocar ejecutables ni archivos del juego (compatible con Easy Anti-Cheat).
+Herramienta para **Killing Floor 3**, **PAYDAY 3** y **Marvel Rivals** (Unreal Engine 5) que modifica exclusivamente los archivos de configuración `.ini` del usuario para mejorar los FPS y reducir los tirones (stutter), sin tocar ejecutables ni archivos del juego.
 
-### Compatibilidad y expansión (UE5)
+### Juegos soportados y expansión (UE5)
 
-La aplicación sigue siendo **exclusiva para Killing Floor 3** por ahora, pero el código se ha reorganizado para poder **añadir en el futuro otros juegos de Unreal Engine 5** sin duplicar lógica:
+La aplicación incluye un **selector de juego** y un perfil independiente para cada título:
 
-- Cada juego se define con un perfil (`IGameProfile`) que aporta rutas, validación, detección y catálogo de ajustes.
-- `GameProfileRegistry` centraliza los juegos soportados; hoy solo está registrado Killing Floor 3.
+- **Killing Floor 3** (Nightfall): `GameUserSettings.ini` + `Engine.ini` (se marca como Solo lectura).
+- **PAYDAY 3**: `GameUserSettings.ini` + `Engine.ini` (se marca como Solo lectura).
+- **Marvel Rivals**: `GameUserSettings.ini` + `Engine.ini` (**experimental**: el juego puede ignorarlo o reescribirlo).
+
+Cada juego se define con un perfil (`IGameProfile`) que aporta rutas, validación, detección, catálogo y política de `Engine.ini`:
+
+- `GameProfileRegistry` centraliza los juegos registrados.
+- `Games/Ue5TweakFactory.cs` contiene los ajustes UE5 comunes; cada catálogo añade o quita solo lo propio de su juego.
 - La localización, la persistencia por juego y la interfaz son componentes reutilizables.
 
 
@@ -21,23 +27,34 @@ La aplicación sigue siendo **exclusiva para Killing Floor 3** por ahora, pero e
 
 1. Ejecutar `KF3Optimizer.exe` (o abrir la solución en Visual Studio).
 2. Seleccionar el idioma al inicio (cambiable posteriormente desde la aplicación).
-3. En el primer arranque la carpeta del juego aparece **vacía**: usa **Examinar...** para elegirla o **Detectar** para buscarla en las bibliotecas de Steam (ejemplo: `F:\SteamLibrary\steamapps\common\Nightfall`).
-4. Verificar la carpeta de configuración: por defecto `%LOCALAPPDATA%\Nightfall\Saved\Config\WindowsClient`.
-5. Seleccionar un preset o ajustar los parámetros manualmente.
-6. Marcar/desmarcar **Aplicar** por ajuste y hacer doble clic en una fila para cambiar el nivel.
-7. Pulsar **Aplicar cambios seleccionados** (con el juego cerrado). Se crea una copia de seguridad automáticamente.
+3. Elegir el juego en el selector **Juego:** (Killing Floor 3, PAYDAY 3 o Marvel Rivals).
+4. En el primer arranque de cada juego la carpeta aparece **vacía**: usa **Examinar...** para elegirla o **Detectar** para buscarla en las bibliotecas de Steam.
+   - Killing Floor 3: `…\steamapps\common\Nightfall`
+   - PAYDAY 3: `…\steamapps\common\PAYDAY3`
+   - Marvel Rivals: `…\steamapps\common\MarvelRivals`
+5. Verificar la carpeta de configuración (por defecto, la de ese juego):
+   - Killing Floor 3: `%LOCALAPPDATA%\Nightfall\Saved\Config\WindowsClient`
+   - PAYDAY 3: `%LOCALAPPDATA%\PAYDAY3\Saved\Config\Windows`
+   - Marvel Rivals: `%LOCALAPPDATA%\Marvel\Saved\Config\Windows`
+6. Seleccionar un preset o ajustar los parámetros manualmente.
+7. Marcar/desmarcar **Aplicar** por ajuste y hacer doble clic en una fila para cambiar el nivel.
+8. Pulsar **Aplicar cambios seleccionados** (con el juego cerrado). Se crea una copia de seguridad automáticamente.
 
 ### Primera ejecución y persistencia
 
-- La carpeta del juego **no tiene ruta fija** de fábrica: en el primer arranque está vacía y la eliges con **Examinar...** o **Detectar**.
+- La carpeta del juego **no tiene ruta fija** de fábrica: en el primer arranque de cada juego está vacía y la eliges con **Examinar...** o **Detectar**.
 - **Detectar** localiza la instalación en las bibliotecas de Steam, incluidas las de otras unidades.
-- La carpeta de configuración propone por defecto `%LOCALAPPDATA%\Nightfall\Saved\Config\WindowsClient`.
+- La carpeta de configuración propone por defecto la ruta de ese juego (ver tabla en **Uso**).
 - Las preferencias se guardan por juego en `%LOCALAPPDATA%\KF3Optimizer\settings.json`: rutas, estado y nivel de cada ajuste, preset elegido, casilla de backup, idioma y último juego abierto.
-- Al cambiar de juego (cuando haya más de uno) **no se pierde nada**: cada juego conserva su propia entrada.
+- Al cambiar de juego **no se pierde nada**: cada juego conserva sus propias rutas, selección de ajustes y preset.
+- En **Marvel Rivals**, `Engine.ini` es experimental: el juego puede ignorarlo o reescribirlo. Si no notas cambios, vuelve a aplicar o prueba solo `GameUserSettings.ini`.
 
 ### Seguridad
 
-Solo se modifican `GameUserSettings.ini` y `Engine.ini` del usuario. No se modifican archivos `.exe`, `.pak`, plugins ni la carpeta `EasyAntiCheat/`.
+Solo se modifican archivos de configuración del usuario. No se modifican archivos `.exe`, `.pak`, plugins ni la carpeta `EasyAntiCheat/`.
+
+- **Killing Floor 3** y **PAYDAY 3**: `GameUserSettings.ini` y `Engine.ini`.
+- **Marvel Rivals**: `GameUserSettings.ini` y `Engine.ini` (experimental).
 
 ### Niveles
 
@@ -75,14 +92,45 @@ Solo se modifican `GameUserSettings.ini` y `Engine.ini` del usuario. No se modif
 | Efectos/partículas (`sg.EffectsQuality`) | Calidad de partículas y efectos. | 3 / 2 / 1 / 1 / 0 |
 | Follaje (`sg.FoliageQuality`) | Densidad y calidad del follaje. | 3 / 2 / 1 / 1 / 0 |
 | Calidad de sombreado (`sg.ShadingQuality`) | Calidad de materiales y sombreado. | 3 / 2 / 1 / 1 / 0 |
-| Distancia de visión (`sg.ViewDistanceQuality`) | Distancia de dibujado/renderizado de efectos (manchas de sangre sobre zeds por ejemplo).  | 3 / 2 / 2 / 1 / 0 |
+| Distancia de visión (`sg.ViewDistanceQuality`) | Distancia de dibujado/renderizado de efectos (por ejemplo, manchas de sangre). | 3 / 2 / 2 / 1 / 0 |
+| Anti-Aliasing (`sg.AntiAliasingQuality`) | Calidad de anti-aliasing (PAYDAY 3 y Marvel Rivals). | 3 / 2 / 1 / 1 / 0 |
+| Calidad del terreno (`sg.LandscapeQuality`) | Calidad del terreno (solo PAYDAY 3). | 3 / 2 / 1 / 1 / 0 |
+
+La lista exacta depende del juego: Killing Floor 3 no expone Anti-Aliasing ni Landscape, y Marvel Rivals no expone Landscape.
 
 #### Rendimiento — `GameUserSettings.ini`
 
 | Ajuste (clave) | Descripción | Valores |
 |---|---|---|
 | Resolución dinámica (`bUseDynamicResolution`) | Permite que el juego reduzca la resolución automáticamente para mantener los FPS. | Activado = `True` / Desactivado = `False` (activado/desactivado) |
-| Límite de FPS (`FrameRateLimit`) | Limita los FPS para mayor estabilidad. `0` = sin límite. | 0 (`Sin límite`), 120 FPS, Bal=90 FPS, Ultra=60 FPS |
+| Límite de FPS (`FrameRateLimit`) | Limita los FPS para mayor estabilidad. `0` = sin límite. | Off=0 (`Sin límite`), Cons=120 FPS, Bal=90 FPS, Agr=60 FPS, Ultra=60 FPS (Agr/Ultra agrupados) |
+
+Estas claves se escriben en la sección propia de cada juego:
+
+- Killing Floor 3: `[/Script/Nightfall.NF_UserSettings]` (límite de FPS) y `[/Script/Engine.GameUserSettings]` (resolución dinámica).
+- PAYDAY 3: `[/Script/Starbreeze.SBZGameUserSettings]`.
+- Marvel Rivals: `[/Script/Marvel.MarvelGameUserSettings]`.
+
+#### Específicos de PAYDAY 3 — `GameUserSettings.ini` `[/Script/Starbreeze.SBZGameUserSettings]`
+
+| Ajuste (clave) | Descripción | Valores |
+|---|---|---|
+| Motion Blur (`bUseMotionBlur`) | Desactiva el motion blur del juego. | Activado = `False` / sin tocar = `True` |
+| Profundidad de campo (`bUseDepthOfField`) | Desactiva la profundidad de campo del juego. | Activado = `False` / sin tocar = `True` |
+| Aberración cromática (`bUseChromaticAberration`) | Desactiva la aberración cromática del juego. | Activado = `False` / sin tocar = `True` |
+
+PAYDAY 3 no recibe los ajustes equivalentes de `Engine.ini` (`r.MotionBlurQuality`, `r.DepthOfFieldQuality`, `r.SceneColorFringeQuality`) para no duplicar claves.
+
+#### Específicos de Marvel Rivals — `GameUserSettings.ini` `[/Script/Marvel.MarvelGameUserSettings]`
+
+| Ajuste (clave) | Descripción | Valores |
+|---|---|---|
+| Resolución interna (`ScreenPercentage`) | Escala de render interno. 100% = nativo. | Off=100%, Cons=100%, Bal=90%, Agr=80%, Ultra=67% |
+| NVIDIA Reflex (`bNvidiaReflex`) | Reduce latencia (solo GPUs NVIDIA compatibles). | Activado = `True` / sin tocar = `False` |
+
+Marvel Rivals: `Engine.ini` está habilitado de forma **experimental**. El juego puede ignorarlo, bloquearlo o reescribirlo al cambiar opciones o por sincronización en la nube; si eso pasa, vuelve a aplicar o deja desmarcados los ajustes de `Engine.ini`.
+
+Las secciones de `Engine.ini` que aparecen a continuación se aplican a **Killing Floor 3, PAYDAY 3 y Marvel Rivals** (en Marvel, de forma experimental).
 
 #### Post-proceso — `Engine.ini` `[SystemSettings]`
 
@@ -146,18 +194,27 @@ Solo se modifican `GameUserSettings.ini` y `Engine.ini` del usuario. No se modif
 - **Conservador:** solo cambios de stutter y post-procesado molestos.
 - **Restaurar valores seguros:** aplica valores de reversión (Off) a los ajustes seleccionados.
 
+Los presets son comunes a los tres juegos. En Marvel Rivals, la resolución interna (`ScreenPercentage`) solo cambia si eliges explícitamente ese ajuste; el preset de rendimiento máximo lo deja sin tocar.
+
 ### Engine.ini
 
-La aplicación marca `Engine.ini` como **Solo lectura** al aplicar o restaurar para evitar que el juego lo reinicie al cambiar ajustes dentro del juego. Al volver a aplicar, la aplicación quita temporalmente el atributo para poder escribir los cambios.
+En **Killing Floor 3** y **PAYDAY 3**, la aplicación marca `Engine.ini` como **Solo lectura** al aplicar o restaurar para evitar que el juego lo reinicie al cambiar ajustes dentro del juego. Al volver a aplicar, la aplicación quita temporalmente el atributo para poder escribir los cambios.
+
+**Marvel Rivals:** `Engine.ini` está habilitado de forma **experimental**. El juego puede ignorarlo, bloquearlo o reescribirlo; si ocurre, vuelve a aplicar. Los ajustes incluidos son los mismos seguros de rendimiento/post-proceso usados en los otros perfiles (sin ventaja competitiva).
 
 ### Estructura del proyecto
 
 | Ruta | Contenido |
 |---|---|
-| `Games/IGameProfile.cs` | Contrato de un juego: rutas, validación, detección y catálogo. |
-| `Games/GameProfileRegistry.cs` | Registro de juegos disponibles (hoy solo Killing Floor 3). |
+| `Games/IGameProfile.cs` | Contrato de un juego: rutas, validación, detección, catálogo y política de `Engine.ini`. |
+| `Games/GameProfileRegistry.cs` | Registro de juegos disponibles (Killing Floor 3, PAYDAY 3 y Marvel Rivals). |
+| `Games/Ue5TweakFactory.cs` | Fábrica común de ajustes UE5: escalabilidad, `Engine.ini` y claves de `GameUserSettings`. |
 | `Games/KillingFloor3Profile.cs` | Perfil de KF3: carpeta Nightfall, config, requisitos. |
 | `Games/KillingFloor3TweakCatalog.cs` | Catálogo de ajustes de KF3. |
+| `Games/Payday3Profile.cs` | Perfil de PAYDAY 3: carpeta, config y requisitos. |
+| `Games/Payday3TweakCatalog.cs` | Catálogo de PAYDAY 3 (incluye ajustes propios de Starbreeze). |
+| `Games/MarvelRivalsProfile.cs` | Perfil de Marvel Rivals: carpeta, config y requisitos. |
+| `Games/MarvelRivalsTweakCatalog.cs` | Catálogo de Marvel Rivals (incluye `Engine.ini` experimental). |
 | `Services/OptimizerService.cs` | `GameLocator` + `OptimizerService` guiados por el perfil: rutas, backups, aplicar/restaurar. |
 | `Services/AppSettingsStore.cs` | Persistencia JSON por juego en LocalAppData. |
 | `Services/SteamLibraryLocator.cs` | Detección de instalaciones en bibliotecas de Steam. |
@@ -166,9 +223,10 @@ La aplicación marca `Engine.ini` como **Solo lectura** al aplicar o restaurar p
 
 ### Cómo añadir un juego nuevo
 
-1. Implementa `IGameProfile` con las rutas, validación, detección y catálogo del juego (puedes basarte en `KillingFloor3Profile`).
+1. Implementa `IGameProfile` con las rutas, validación, detección y catálogo del juego, e indica si admite `Engine.ini` (`SupportsEngineIni`/`MakeEngineIniReadOnly`) (puedes basarte en `KillingFloor3Profile`).
 2. Regístralo en `GameProfileRegistry`.
-3. Añade sus textos a `Localization` y `TweakLocalization`.
+3. Reutiliza `Ue5TweakFactory` para los ajustes UE5 comunes y añade solo los específicos del juego.
+4. Añade sus textos a `Localization` y `TweakLocalization`.
 
 No hace falta tocar la interfaz ni la lógica de aplicación, backups o restauración.
 
@@ -178,14 +236,20 @@ No hace falta tocar la interfaz ni la lógica de aplicación, backups o restaura
 
 ### Description
 
-Tool for **Killing Floor 3** (UE5 / Nightfall) that modifies only user `.ini` configuration files to improve FPS and reduce stutter, without touching game executables or assets (compatible with Easy Anti-Cheat).
+Tool for **Killing Floor 3**, **PAYDAY 3** and **Marvel Rivals** (Unreal Engine 5) that modifies only user `.ini` configuration files to improve FPS and reduce stutter, without touching game executables or assets.
 
-### Compatibility and expansion (UE5)
+### Supported games and expansion (UE5)
 
-The app is still **exclusive to Killing Floor 3** for now, but the code has been reorganized so **future Unreal Engine 5 games** can be added without duplicating logic:
+The app includes a **game selector** and an independent profile for each title:
 
-- Each game is defined by an `IGameProfile` profile that provides its paths, validation, detection and tweak catalog.
-- `GameProfileRegistry` lists the supported games; only Killing Floor 3 is registered today.
+- **Killing Floor 3** (Nightfall): `GameUserSettings.ini` + `Engine.ini` (marked Read-only).
+- **PAYDAY 3**: `GameUserSettings.ini` + `Engine.ini` (marked Read-only).
+- **Marvel Rivals**: `GameUserSettings.ini` + `Engine.ini` (**experimental**: the game may ignore or rewrite it).
+
+Each game is defined by an `IGameProfile` profile that provides its paths, validation, detection, catalog and `Engine.ini` policy:
+
+- `GameProfileRegistry` lists the registered games.
+- `Games/Ue5TweakFactory.cs` holds the shared UE5 tweaks; each catalog only adds or removes what its game supports.
 - Localization, per-game persistence and the UI are reusable components.
 
 
@@ -193,23 +257,34 @@ The app is still **exclusive to Killing Floor 3** for now, but the code has been
 
 1. Open `KF3Optimizer.exe` (or the solution in Visual Studio).
 2. Select the language at startup (changeable later from the app).
-3. On first launch the game folder is **empty**: use **Browse...** to pick it or **Detect** to search your Steam libraries (e.g. `F:\SteamLibrary\steamapps\common\Nightfall`).
-4. Check the config folder: defaults to `%LOCALAPPDATA%\Nightfall\Saved\Config\WindowsClient`.
-5. Choose a preset or tweak manually.
-6. Check/uncheck **Apply** per tweak and **double-click** a row to change its level.
-7. Click **Apply selected changes** (with the game closed). An automatic backup is created.
+3. Choose the game in the **Game:** selector (Killing Floor 3, PAYDAY 3 or Marvel Rivals).
+4. On each game's first launch the folder is **empty**: use **Browse...** to pick it or **Detect** to search your Steam libraries.
+   - Killing Floor 3: `…\steamapps\common\Nightfall`
+   - PAYDAY 3: `…\steamapps\common\PAYDAY3`
+   - Marvel Rivals: `…\steamapps\common\MarvelRivals`
+5. Check the config folder (defaults per game):
+   - Killing Floor 3: `%LOCALAPPDATA%\Nightfall\Saved\Config\WindowsClient`
+   - PAYDAY 3: `%LOCALAPPDATA%\PAYDAY3\Saved\Config\Windows`
+   - Marvel Rivals: `%LOCALAPPDATA%\Marvel\Saved\Config\Windows`
+6. Choose a preset or tweak manually.
+7. Check/uncheck **Apply** per tweak and **double-click** a row to change its level.
+8. Click **Apply selected changes** (with the game closed). An automatic backup is created.
 
 ### First run and persistence
 
-- The game folder has **no hardcoded path**: it starts empty and you choose it with **Browse...** or **Detect**.
+- The game folder has **no hardcoded path**: on each game's first launch it starts empty and you choose it with **Browse...** or **Detect**.
 - **Detect** finds the installation in Steam libraries, including those on other drives.
-- The config folder defaults to `%LOCALAPPDATA%\Nightfall\Saved\Config\WindowsClient`.
+- The config folder defaults to that game's path (see the table under **How to use**).
 - Preferences are stored per game in `%LOCALAPPDATA%\KF3Optimizer\settings.json`: paths, each tweak's state and level, selected preset, backup checkbox, language and last opened game.
-- Switching games (once more are available) **loses nothing**: every game keeps its own entry.
+- Switching games **loses nothing**: every game keeps its own paths, tweak selection and preset.
+- For **Marvel Rivals**, `Engine.ini` is experimental: the game may ignore or rewrite it. If you don't see changes, reapply or try using only `GameUserSettings.ini` tweaks.
 
 ### Safety
 
-It only modifies the user's `GameUserSettings.ini` and `Engine.ini`. It does NOT modify `.exe`, `.pak` files, plugins, or the `EasyAntiCheat/` folder.
+It only modifies user configuration files. It does NOT modify `.exe`, `.pak` files, plugins, or the `EasyAntiCheat/` folder.
+
+- **Killing Floor 3** and **PAYDAY 3**: `GameUserSettings.ini` and `Engine.ini`.
+- **Marvel Rivals**: `GameUserSettings.ini` and `Engine.ini` (experimental).
 
 ### Levels
 
@@ -247,14 +322,45 @@ It only modifies the user's `GameUserSettings.ini` and `Engine.ini`. It does NOT
 | Effects/particles (`sg.EffectsQuality`) | Particle/effects quality. | 3 / 2 / 1 / 1 / 0 |
 | Foliage (`sg.FoliageQuality`) | Foliage density/quality. | 3 / 2 / 1 / 1 / 0 |
 | Shading quality (`sg.ShadingQuality`) | Material/shading quality. | 3 / 2 / 1 / 1 / 0 |
-| View distance (`sg.ViewDistanceQuality`) | drawing/rendering distance of effects (blood splatter on zeds, for example). | 3 / 2 / 2 / 1 / 0 |
+| View distance (`sg.ViewDistanceQuality`) | Drawing/rendering distance of effects (for example, blood splatter). | 3 / 2 / 2 / 1 / 0 |
+| Anti-Aliasing (`sg.AntiAliasingQuality`) | Anti-aliasing quality (PAYDAY 3 and Marvel Rivals). | 3 / 2 / 1 / 1 / 0 |
+| Landscape quality (`sg.LandscapeQuality`) | Landscape quality (PAYDAY 3 only). | 3 / 2 / 1 / 1 / 0 |
+
+The exact list depends on the game: Killing Floor 3 does not expose Anti-Aliasing or Landscape, and Marvel Rivals does not expose Landscape.
 
 #### Performance — `GameUserSettings.ini`
 
 | Tweak (key) | Description | Values |
 |---|---|---|
 | Dynamic resolution (`bUseDynamicResolution`) | Lets the game lower resolution automatically to keep FPS. | On = `True` / Off = `False` (on/off) |
-| FPS limit (`FrameRateLimit`) | Limits FPS for stability. `0` = unlimited. | Off=0 (`Unlimited`), 120 FPS, 90 FPS, 60 FPS |
+| FPS limit (`FrameRateLimit`) | Limits FPS for stability. `0` = unlimited. | Off=0 (`Unlimited`), Cons=120 FPS, Bal=90 FPS, Agr=60 FPS, Ultra=60 FPS (Agr/Ultra grouped) |
+
+These keys are written in each game's own section:
+
+- Killing Floor 3: `[/Script/Nightfall.NF_UserSettings]` (FPS limit) and `[/Script/Engine.GameUserSettings]` (dynamic resolution).
+- PAYDAY 3: `[/Script/Starbreeze.SBZGameUserSettings]`.
+- Marvel Rivals: `[/Script/Marvel.MarvelGameUserSettings]`.
+
+#### PAYDAY 3 specific — `GameUserSettings.ini` `[/Script/Starbreeze.SBZGameUserSettings]`
+
+| Tweak (key) | Description | Values |
+|---|---|---|
+| Motion Blur (`bUseMotionBlur`) | Disables the game's motion blur. | Checked = `False` / untouched = `True` |
+| Depth of Field (`bUseDepthOfField`) | Disables the game's depth of field. | Checked = `False` / untouched = `True` |
+| Chromatic aberration (`bUseChromaticAberration`) | Disables the game's chromatic aberration. | Checked = `False` / untouched = `True` |
+
+PAYDAY 3 does not get the equivalent `Engine.ini` tweaks (`r.MotionBlurQuality`, `r.DepthOfFieldQuality`, `r.SceneColorFringeQuality`) to avoid duplicate keys.
+
+#### Marvel Rivals specific — `GameUserSettings.ini` `[/Script/Marvel.MarvelGameUserSettings]`
+
+| Tweak (key) | Description | Values |
+|---|---|---|
+| Internal resolution (`ScreenPercentage`) | Internal render scale. 100% = native. | Off=100%, Cons=100%, Bal=90%, Agr=80%, Ultra=67% |
+| NVIDIA Reflex (`bNvidiaReflex`) | Reduces latency (compatible NVIDIA GPUs only). | Checked = `True` / untouched = `False` |
+
+Marvel Rivals: `Engine.ini` is enabled as **experimental**. The game may ignore, block, or rewrite it when changing options or through cloud sync; if that happens, reapply or leave `Engine.ini` tweaks unchecked.
+
+The `Engine.ini` sections below apply to **Killing Floor 3, PAYDAY 3 and Marvel Rivals** (experimental for Marvel).
 
 #### Post-processing — `Engine.ini` `[SystemSettings]`
 
@@ -318,18 +424,27 @@ It only modifies the user's `GameUserSettings.ini` and `Engine.ini`. It does NOT
 - **Conservative:** only stutter and annoying post-process changes.
 - **Restore safe values:** applies revert (Off) values to the selected tweaks.
 
+Presets are shared by all three games. In Marvel Rivals, internal resolution (`ScreenPercentage`) only changes if you explicitly select that tweak; the max-performance preset leaves it untouched.
+
 ### Engine.ini note
 
-The app sets `Engine.ini` to **Read-only** after apply/restore so the game doesn't reset it when you change in-game settings. On the next apply, the app temporarily removes the attribute to write changes.
+In **Killing Floor 3** and **PAYDAY 3**, the app sets `Engine.ini` to **Read-only** after apply/restore so the game doesn't reset it when you change in-game settings. On the next apply, the app temporarily removes the attribute to write changes.
+
+**Marvel Rivals:** `Engine.ini` is enabled as **experimental**. The game may ignore, block, or rewrite it; if it does, reapply. The included tweaks are the same safe performance/post-process settings used by the other profiles (no competitive advantage).
 
 ### Project structure
 
 | Path | Contents |
 |---|---|
-| `Games/IGameProfile.cs` | Contract for a game: paths, validation, detection and catalog. |
-| `Games/GameProfileRegistry.cs` | Registry of supported games (only Killing Floor 3 today). |
+| `Games/IGameProfile.cs` | Contract for a game: paths, validation, detection, catalog and `Engine.ini` policy. |
+| `Games/GameProfileRegistry.cs` | Registry of supported games (Killing Floor 3, PAYDAY 3 and Marvel Rivals). |
+| `Games/Ue5TweakFactory.cs` | Shared UE5 tweak factory: scalability, `Engine.ini` and `GameUserSettings` keys. |
 | `Games/KillingFloor3Profile.cs` | KF3 profile: Nightfall folder, config, requirements. |
 | `Games/KillingFloor3TweakCatalog.cs` | KF3 tweak catalog. |
+| `Games/Payday3Profile.cs` | PAYDAY 3 profile: folder, config and requirements. |
+| `Games/Payday3TweakCatalog.cs` | PAYDAY 3 catalog (includes Starbreeze-specific settings). |
+| `Games/MarvelRivalsProfile.cs` | Marvel Rivals profile: folder, config and requirements. |
+| `Games/MarvelRivalsTweakCatalog.cs` | Marvel Rivals catalog (includes experimental `Engine.ini`). |
 | `Services/OptimizerService.cs` | `GameLocator` + `OptimizerService` driven by the profile: paths, backups, apply/restore. |
 | `Services/AppSettingsStore.cs` | Per-game JSON persistence in LocalAppData. |
 | `Services/SteamLibraryLocator.cs` | Detects installations in Steam libraries. |
@@ -338,9 +453,10 @@ The app sets `Engine.ini` to **Read-only** after apply/restore so the game doesn
 
 ### How to add a new game
 
-1. Implement `IGameProfile` with the game's paths, validation, detection and tweak catalog (use `KillingFloor3Profile` as a reference).
+1. Implement `IGameProfile` with the game's paths, validation, detection and tweak catalog, and state whether it supports `Engine.ini` (`SupportsEngineIni`/`MakeEngineIniReadOnly`) (use `KillingFloor3Profile` as a reference).
 2. Register it in `GameProfileRegistry`.
-3. Add its texts to `Localization` and `TweakLocalization`.
+3. Reuse `Ue5TweakFactory` for the common UE5 tweaks and add only the game-specific ones.
+4. Add its texts to `Localization` and `TweakLocalization`.
 
 The UI and the apply/backup/restore logic do not need to be changed.
 

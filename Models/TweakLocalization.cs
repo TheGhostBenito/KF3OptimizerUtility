@@ -3,7 +3,7 @@ using KF3Optimizer.Services;
 namespace KF3Optimizer.Models;
 
 /// <summary>
-/// Nombres, descripciones y categorías bilingües de los ajustes de Killing Floor 3.
+/// Nombres, descripciones y categorías bilingües de los ajustes de los juegos soportados.
 /// </summary>
 public static class TweakLocalization
 {
@@ -40,6 +40,7 @@ public static class TweakLocalization
             "Calidad" => "Quality",
             "Streaming/Stutter" => "Streaming/Stutter",
             "CPU/Latencia" => "CPU/Latency",
+            "Resolución" => "Resolution",
             _ => categoryEs
         };
     }
@@ -55,8 +56,15 @@ public static class TweakLocalization
         ["sg.FoliageQuality"] = "Follaje",
         ["sg.ShadingQuality"] = "Calidad de sombreado",
         ["sg.ViewDistanceQuality"] = "Distancia de visión",
+        ["sg.AntiAliasingQuality"] = "Anti-Aliasing",
+        ["sg.LandscapeQuality"] = "Calidad del terreno",
         ["gus.bUseDynamicResolution"] = "Resolución dinámica",
         ["gus.FrameRateLimit"] = "Límite de FPS (0 = sin límite)",
+        ["gus.bUseMotionBlur"] = "Motion Blur (juego)",
+        ["gus.bUseDepthOfField"] = "Profundidad de campo (juego)",
+        ["gus.bUseChromaticAberration"] = "Aberración cromática (juego)",
+        ["gus.ScreenPercentage"] = "Resolución interna (%)",
+        ["gus.bNvidiaReflex"] = "NVIDIA Reflex (baja latencia)",
         ["eng.r.MotionBlurQuality"] = "Motion Blur",
         ["eng.r.DepthOfFieldQuality"] = "Profundidad de campo (DOF)",
         ["eng.r.LensFlareQuality"] = "Lens Flare",
@@ -95,8 +103,15 @@ public static class TweakLocalization
         ["sg.FoliageQuality"] = "Foliage",
         ["sg.ShadingQuality"] = "Shading quality",
         ["sg.ViewDistanceQuality"] = "View distance",
+        ["sg.AntiAliasingQuality"] = "Anti-Aliasing",
+        ["sg.LandscapeQuality"] = "Landscape quality",
         ["gus.bUseDynamicResolution"] = "Dynamic resolution",
         ["gus.FrameRateLimit"] = "FPS limit (0 = unlimited)",
+        ["gus.bUseMotionBlur"] = "Motion Blur (in-game)",
+        ["gus.bUseDepthOfField"] = "Depth of Field (in-game)",
+        ["gus.bUseChromaticAberration"] = "Chromatic aberration (in-game)",
+        ["gus.ScreenPercentage"] = "Internal resolution (%)",
+        ["gus.bNvidiaReflex"] = "NVIDIA Reflex (low latency)",
         ["eng.r.MotionBlurQuality"] = "Motion Blur",
         ["eng.r.DepthOfFieldQuality"] = "Depth of Field (DOF)",
         ["eng.r.LensFlareQuality"] = "Lens Flare",
@@ -132,11 +147,18 @@ public static class TweakLocalization
         ["sg.PostProcessQuality"] = "Efectos de post-proceso (motion blur, DOF, etc. según motor).",
         ["sg.TextureQuality"] = "Calidad de texturas. Bajar ahorra VRAM pero puede verse borroso.",
         ["sg.EffectsQuality"] = "Calidad de partículas/efectos. Impacto en GPU y claridad visual.",
-        ["sg.FoliageQuality"] = "Densidad/calidad de follaje. Suele afectar poco en KF3 pero ayuda.",
+        ["sg.FoliageQuality"] = "Densidad/calidad de follaje. Suele afectar poco, pero ayuda.",
         ["sg.ShadingQuality"] = "Calidad de materiales/shading.",
         ["sg.ViewDistanceQuality"] = "Distancia de dibujado. En Ultra usa 0 (equivalente a Bajo en juego): máximo rendimiento con poco impacto visual. Si prefieres margen extra para visibilidad lejana, usa Conservador/Balanceado.",
+        ["sg.AntiAliasingQuality"] = "Calidad de anti-aliasing. Bajarla sube FPS; valores muy bajos pueden mostrar bordes dentados.",
+        ["sg.LandscapeQuality"] = "Calidad del terreno (hierba, detalles de suelo). Impacto bajo/medio.",
         ["gus.bUseDynamicResolution"] = "Permite que el juego baje la resolución automáticamente para mantener FPS.",
         ["gus.FrameRateLimit"] = "Limita FPS para estabilidad. Usa 0 para sin límite, o un valor cercano a tu monitor.",
+        ["gus.bUseMotionBlur"] = "Desactiva el motion blur propio del juego (más claridad, menos coste).",
+        ["gus.bUseDepthOfField"] = "Desactiva la profundidad de campo propia del juego (menos desenfoque).",
+        ["gus.bUseChromaticAberration"] = "Desactiva la aberración cromática propia del juego.",
+        ["gus.ScreenPercentage"] = "Escala de render interno. 100% = nativo; bajarlo reduce nitidez y sube FPS.",
+        ["gus.bNvidiaReflex"] = "Activa NVIDIA Reflex para reducir latencia (solo GPUs NVIDIA compatibles).",
         ["eng.r.MotionBlurQuality"] = "Desactiva el desenfoque por movimiento (más claridad, menos costo). (Engine.ini [SystemSettings])",
         ["eng.r.DepthOfFieldQuality"] = "Desactiva el blur de profundidad de campo. (Engine.ini [SystemSettings])",
         ["eng.r.LensFlareQuality"] = "Desactiva destellos de lente. (Engine.ini [SystemSettings])",
@@ -172,11 +194,18 @@ public static class TweakLocalization
         ["sg.PostProcessQuality"] = "Post-process effects (motion blur, DOF, etc., depending on engine).",
         ["sg.TextureQuality"] = "Texture quality. Lower saves VRAM but can look blurry.",
         ["sg.EffectsQuality"] = "Particle/effects quality. Impacts GPU and visual clarity.",
-        ["sg.FoliageQuality"] = "Foliage density/quality. Usually minor in KF3 but helps.",
+        ["sg.FoliageQuality"] = "Foliage density/quality. Usually minor, but helps.",
         ["sg.ShadingQuality"] = "Material/shading quality.",
         ["sg.ViewDistanceQuality"] = "Draw distance. Ultra uses 0 (equivalent to Low in-game): max performance with little visual impact. If you want extra margin for far visibility, use Conservative/Balanced.",
+        ["sg.AntiAliasingQuality"] = "Anti-aliasing quality. Lower raises FPS; very low values can show jagged edges.",
+        ["sg.LandscapeQuality"] = "Landscape quality (grass, ground detail). Low/medium impact.",
         ["gus.bUseDynamicResolution"] = "Lets the game lower resolution automatically to maintain FPS.",
         ["gus.FrameRateLimit"] = "Limits FPS for stability. Use 0 for unlimited, or a value near your monitor refresh rate.",
+        ["gus.bUseMotionBlur"] = "Disables the game's own motion blur (more clarity, less cost).",
+        ["gus.bUseDepthOfField"] = "Disables the game's own depth of field (less blur).",
+        ["gus.bUseChromaticAberration"] = "Disables the game's own chromatic aberration.",
+        ["gus.ScreenPercentage"] = "Internal render scale. 100% = native; lowering it reduces sharpness and raises FPS.",
+        ["gus.bNvidiaReflex"] = "Enables NVIDIA Reflex to reduce latency (compatible NVIDIA GPUs only).",
         ["eng.r.MotionBlurQuality"] = "Disables motion blur (more clarity, less cost). (Engine.ini [SystemSettings])",
         ["eng.r.DepthOfFieldQuality"] = "Disables depth of field blur. (Engine.ini [SystemSettings])",
         ["eng.r.LensFlareQuality"] = "Disables lens flares. (Engine.ini [SystemSettings])",

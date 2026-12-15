@@ -7,7 +7,9 @@ public static class GameProfileRegistry
 {
     private static readonly IReadOnlyList<IGameProfile> Profiles = new IGameProfile[]
     {
-        new KillingFloor3Profile()
+        new KillingFloor3Profile(),
+        new Payday3Profile(),
+        new MarvelRivalsProfile()
     };
 
     public static IReadOnlyList<IGameProfile> All => Profiles;

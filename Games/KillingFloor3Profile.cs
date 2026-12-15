@@ -24,6 +24,9 @@ public sealed class KillingFloor3Profile : IGameProfile
     public string BackupFolderName => "KF3Optimizer_Backups";
     public string GameUserSettingsFileName => "GameUserSettings.ini";
     public string EngineIniFileName => "Engine.ini";
+    public string NoteKey => "notes.kf3";
+    public bool SupportsEngineIni => true;
+    public bool MakeEngineIniReadOnly => true;
 
     public bool ValidateGameDirectory(string directory)
     {
