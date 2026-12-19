@@ -1,6 +1,6 @@
-using KF3Optimizer.Models;
+using UE5MultiGameOptimizer.Models;
 
-namespace KF3Optimizer.Games;
+namespace UE5MultiGameOptimizer.Games;
 
 /// <summary>
 /// Define todo lo que es específico de un juego: rutas, validación y catálogo de ajustes.
@@ -24,6 +24,15 @@ public interface IGameProfile
     string BackupFolderName { get; }
     string GameUserSettingsFileName { get; }
     string EngineIniFileName { get; }
+
+    /// <summary>Clave de localización con las notas específicas del juego.</summary>
+    string NoteKey { get; }
+
+    /// <summary>Indica si el juego admite un Engine.ini de usuario modificable.</summary>
+    bool SupportsEngineIni { get; }
+
+    /// <summary>Indica si Engine.ini debe marcarse como Solo lectura tras aplicar/restaurar.</summary>
+    bool MakeEngineIniReadOnly { get; }
 
     bool ValidateGameDirectory(string directory);
 

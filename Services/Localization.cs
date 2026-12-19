@@ -1,6 +1,6 @@
-using KF3Optimizer.Models;
+using UE5MultiGameOptimizer.Models;
 
-namespace KF3Optimizer.Services;
+namespace UE5MultiGameOptimizer.Services;
 
 public enum AppLanguage
 {
@@ -40,7 +40,7 @@ public static class Localization
 
     private static readonly Dictionary<string, string> ES = new()
     {
-        ["app.title"] = "KF3 Optimizer - Killing Floor 3 (ajustes seguros .ini)",
+        ["app.title"] = "UE5 Multi-Game Optimizer (ajustes seguros .ini)",
         ["app.titleFormat"] = "{0} - {1} (ajustes seguros .ini)",
         ["lang.select.title"] = "Idioma / Language",
         ["lang.select.prompt"] = "Selecciona un idioma / Select a language",
@@ -48,6 +48,7 @@ public static class Localization
         ["lang.english"] = "English",
         ["lang.menu"] = "Idioma:",
         ["ui.gameFolder"] = "Carpeta del juego:",
+        ["ui.gameSelect"] = "Juego:",
         ["ui.configFolder"] = "Carpeta config (ini):",
         ["ui.browse"] = "Examinar...",
         ["ui.detect"] = "Detectar",
@@ -64,6 +65,10 @@ public static class Localization
         ["ui.hint"] = "Doble clic en una fila para cambiar el nivel del ajuste. Solo se muestran los niveles que cambian el valor real: los equivalentes se agrupan (ej. Off/Conservador/Balanceado). Marca/desmarca 'Aplicar' para incluirlo.",
         ["ui.status.ready"] = "Listo. Selecciona la carpeta del juego y aplica los ajustes.",
         ["ui.notes"] = "Notas importantes:\r\n• SOLO modifica .ini de usuario (GameUserSettings.ini / Engine.ini). No toca .exe/.pak/EasyAntiCheat.\r\n• Cierra el juego antes de aplicar. Al aplicar, Engine.ini se marca como 'Solo lectura' para que el juego no lo reinicie (GameUserSettings.ini no).\r\n• 'Distancia de visión' muy baja puede ocultar enemigos (no competitivo).\r\n• Ajustes de Streaming/VRAM ayudan a tirones por carga de texturas.\r\n• Si algo va mal, usa 'Restaurar backup'.",
+        ["notes.kf3"] = "Notas importantes:\r\n• SOLO modifica .ini de usuario (GameUserSettings.ini / Engine.ini). No toca .exe/.pak/EasyAntiCheat.\r\n• Cierra el juego antes de aplicar. Al aplicar, Engine.ini se marca como 'Solo lectura' para que el juego no lo reinicie (GameUserSettings.ini no).\r\n• 'Distancia de visión' muy baja puede ocultar enemigos (no competitivo).\r\n• Ajustes de Streaming/VRAM ayudan a tirones por carga de texturas.\r\n• Si algo va mal, usa 'Restaurar backup'.",
+        ["notes.payday3"] = "Notas importantes:\r\n• SOLO modifica .ini de usuario (GameUserSettings.ini / Engine.ini). No toca .exe/.pak ni archivos antitrampas.\r\n• Cierra PAYDAY 3 antes de aplicar. Engine.ini se marca como 'Solo lectura' para que el juego no lo reinicie.\r\n• PAYDAY 3 puede reescribir GameUserSettings.ini al cambiar opciones o tras una actualización; vuelve a aplicar si hace falta.\r\n• Los ajustes de escalabilidad, streaming y post-proceso reducen coste gráfico sin dar ventaja competitiva.\r\n• Si algo va mal, usa 'Restaurar backup'.",
+        ["notes.custom"] = "Notas importantes:\r\n• Modo CUSTOM (experimental): para cualquier juego Unreal Engine 5 que elijas.\r\n• Debes seleccionar la carpeta del juego (raíz) y la carpeta de config que contiene GameUserSettings.ini (normalmente %LOCALAPPDATA%\\<Juego>\\Saved\\Config\\Windows*).\r\n• La coincidencia juego<->config es heurística: si no coincide se avisa en el log, pero no bloquea. Verifica tú que la config sea del mismo juego antes de aplicar.\r\n• Solo se aplican ajustes UE5 comunes/seguros (ScalabilityGroups y Engine.ini). No se tocan .exe/.pak ni EasyAntiCheat.\r\n• Engine.ini puede ser ignorado o reescrito por algunos juegos. Si algo va mal, usa 'Restaurar backup'.",
+        ["notes.marvel"] = "Notas importantes:\r\n• Este perfil modifica GameUserSettings.ini y, de forma EXPERIMENTAL, Engine.ini (similar a otros juegos UE5).\r\n• El Engine.ini es experimental en Marvel Rivals: el juego puede ignorarlo, bloquearlo o reescribirlo al cambiar opciones o con sincronización en la nube. Vuelve a aplicar si es necesario.\r\n• Solo aplica ajustes seguros de rendimiento/post-proceso (sin ventaja competitiva ni ocultar enemigos/efectos). Cierra Marvel Rivals antes de aplicar.\r\n• Si algo va mal, usa 'Restaurar backup'.",
         ["grid.apply"] = "Aplicar",
         ["grid.category"] = "Categoría",
         ["grid.tweak"] = "Ajuste",
@@ -83,6 +88,7 @@ public static class Localization
         ["level.ultra"] = "Ultra (máx rendimiento)",
         ["level.gameManaged"] = "El juego lo maneja",
         ["level.noLimit"] = "Sin límite",
+        ["level.native"] = "Nativo (100%)",
         ["level.onoff"] = "(on/off)",
         ["log.loaded"] = "Herramienta cargada. Directorio de juego por defecto: ",
         ["log.profileLoaded"] = "Perfil de juego: {0}",
@@ -92,6 +98,7 @@ public static class Localization
         ["log.detectError"] = "Error al detectar: ",
         ["log.gameDetected"] = "Juego detectado automáticamente: ",
         ["log.gameDetectNotFound"] = "No se detectó automáticamente la carpeta del juego. Usa 'Examinar...' para seleccionarla.",
+        ["log.configDetected"] = "Config detectada automáticamente: ",
         ["log.gameSet"] = "Carpeta de juego establecida: ",
         ["log.configSet"] = "Carpeta de config establecida: ",
         ["log.invalidFolder"] = "Carpeta inválida",
@@ -112,6 +119,10 @@ public static class Localization
         ["error.configFolderMissing"] = "No existe la carpeta de configuración: {0}",
         ["error.gameUserSettingsMissing"] = "No se encontró {0} en: {1}",
         ["error.noTweaks"] = "No hay ajustes para aplicar.",
+        ["error.gameUserSettingsMissingSimple"] = "No se encontró GameUserSettings.ini en la carpeta de configuración seleccionada.",
+        ["error.customNotUe5"] = "La carpeta no parece ser un juego Unreal Engine (no se detectó Binaries/Win64 *-Win64-Shipping.exe ni Content/Paks). Revisa la carpeta raíz del juego.",
+        ["error.customConfigNotUe"] = "El GameUserSettings.ini seleccionado no parece de Unreal Engine (faltan secciones típicas como [ScalabilityGroups]).",
+        ["error.customConfigMismatch"] = "La carpeta de config no parece corresponder al juego seleccionado (el nombre del proyecto en AppData no coincide). Verifica que sea el mismo juego.",
         ["error.applyFailed"] = "Error al aplicar: {0}",
         ["error.backupFolderMissing"] = "La carpeta de backup no existe.",
         ["error.backupEmpty"] = "El backup no contiene archivos .ini para restaurar.",
@@ -135,14 +146,21 @@ public static class Localization
         ["msg.folderNotFound"] = "La carpeta no existe: ",
         ["status.gameConfig"] = "Juego: {0} | Config: {1}",
         ["status.noGame"] = "(sin seleccionar)",
+        ["status.engineNotUsed"] = "(Engine.ini no se usa en este juego)",
         ["status.read"] = "Estado leído desde config. {0} ajustes detectados.",
         ["browse.game"] = "Selecciona la carpeta de instalación de Killing Floor 3 (Nightfall)",
         ["browse.config"] = "Selecciona la carpeta de configuración (WindowsClient)",
+        ["browse.game.payday3"] = "Selecciona la carpeta de instalación de PAYDAY 3",
+        ["browse.config.payday3"] = "Selecciona la carpeta de configuración de PAYDAY 3 (Windows)",
+        ["browse.game.marvel"] = "Selecciona la carpeta de instalación de Marvel Rivals",
+        ["browse.game.custom"] = "Selecciona la carpeta RAÍZ del juego Unreal Engine 5 (la que contiene Binaries/Content/Paks).",
+        ["browse.config.custom"] = "Selecciona la carpeta de config del juego (donde está GameUserSettings.ini, ej. %LOCALAPPDATA%\\<Juego>\\Saved\\Config\\Windows).",
+        ["browse.config.marvel"] = "Selecciona la carpeta de configuración de Marvel Rivals (Windows)",
     };
 
     private static readonly Dictionary<string, string> EN = new()
     {
-        ["app.title"] = "KF3 Optimizer - Killing Floor 3 (safe .ini tweaks)",
+        ["app.title"] = "UE5 Multi-Game Optimizer (safe .ini tweaks)",
         ["app.titleFormat"] = "{0} - {1} (safe .ini tweaks)",
         ["lang.select.title"] = "Language / Idioma",
         ["lang.select.prompt"] = "Select a language / Selecciona un idioma",
@@ -150,6 +168,7 @@ public static class Localization
         ["lang.english"] = "English",
         ["lang.menu"] = "Language:",
         ["ui.gameFolder"] = "Game folder:",
+        ["ui.gameSelect"] = "Game:",
         ["ui.configFolder"] = "Config folder (ini):",
         ["ui.browse"] = "Browse...",
         ["ui.detect"] = "Detect",
@@ -166,6 +185,10 @@ public static class Localization
         ["ui.hint"] = "Double-click a row to change the tweak level. Only levels that change the actual value are shown; equivalent ones are grouped (e.g. Off/Conservative/Balanced). Check/uncheck 'Apply' to include it.",
         ["ui.status.ready"] = "Ready. Select the game folder and apply tweaks.",
         ["ui.notes"] = "Important notes:\r\n• ONLY modifies user .ini files (GameUserSettings.ini / Engine.ini). It does NOT touch .exe/.pak/EasyAntiCheat files.\r\n• Close the game before applying. Engine.ini is set to 'Read-only' after apply so the game won't reset it (GameUserSettings.ini is not).\r\n• Very low 'View Distance' can hide far enemies (not competitive).\r\n• Streaming/VRAM options help with texture-loading stutters.\r\n• If something goes wrong, use 'Restore backup'.",
+        ["notes.kf3"] = "Important notes:\r\n• ONLY modifies user .ini files (GameUserSettings.ini / Engine.ini). It does NOT touch .exe/.pak/EasyAntiCheat files.\r\n• Close the game before applying. Engine.ini is set to 'Read-only' after apply so the game won't reset it (GameUserSettings.ini is not).\r\n• Very low 'View Distance' can hide far enemies (not competitive).\r\n• Streaming/VRAM options help with texture-loading stutters.\r\n• If something goes wrong, use 'Restore backup'.",
+        ["notes.payday3"] = "Important notes:\r\n• ONLY modifies user .ini files (GameUserSettings.ini / Engine.ini). It does NOT touch .exe/.pak or anti-cheat files.\r\n• Close PAYDAY 3 before applying. Engine.ini is set to 'Read-only' so the game won't reset it.\r\n• PAYDAY 3 may rewrite GameUserSettings.ini when changing options or after an update; reapply if needed.\r\n• Scalability, streaming and post-process tweaks reduce graphics cost without any competitive advantage.\r\n• If something goes wrong, use 'Restore backup'.",
+        ["notes.custom"] = "Important notes:\r\n• CUSTOM mode (experimental): for any Unreal Engine 5 game you choose.\r\n• Select the game root folder and the config folder containing GameUserSettings.ini (usually %LOCALAPPDATA%\\<Game>\\Saved\\Config\\Windows*).\r\n• Game<->config name matching is heuristic: a mismatch is logged as a warning but does not block. Verify the config belongs to the same game before applying.\r\n• Only common/safe UE5 tweaks are applied (ScalabilityGroups and Engine.ini). No .exe/.pak or EasyAntiCheat files are touched.\r\n• Some games ignore or rewrite Engine.ini. If something goes wrong, use 'Restore backup'.",
+        ["notes.marvel"] = "Important notes:\r\n• This profile modifies GameUserSettings.ini and, EXPERIMENTALLY, Engine.ini (similar to other UE5 games).\r\n• Engine.ini is experimental in Marvel Rivals: the game may ignore, block, or rewrite it when changing options or through cloud sync. Reapply if needed.\r\n• Only safe performance/post-process tweaks are applied (no competitive advantage, no hiding enemies/effects). Close Marvel Rivals before applying.\r\n• If something goes wrong, use 'Restore backup'.",
         ["grid.apply"] = "Apply",
         ["grid.category"] = "Category",
         ["grid.tweak"] = "Tweak",
@@ -185,6 +208,7 @@ public static class Localization
         ["level.ultra"] = "Ultra (max performance)",
         ["level.gameManaged"] = "Game-managed",
         ["level.noLimit"] = "Unlimited",
+        ["level.native"] = "Native (100%)",
         ["level.onoff"] = "(on/off)",
         ["log.loaded"] = "Tool loaded. Default game directory: ",
         ["log.profileLoaded"] = "Game profile: {0}",
@@ -214,6 +238,10 @@ public static class Localization
         ["error.configFolderMissing"] = "Config folder does not exist: {0}",
         ["error.gameUserSettingsMissing"] = "Could not find {0} at: {1}",
         ["error.noTweaks"] = "There are no tweaks to apply.",
+        ["error.gameUserSettingsMissingSimple"] = "GameUserSettings.ini was not found in the selected config folder.",
+        ["error.customNotUe5"] = "The selected folder does not look like an Unreal Engine game (no Binaries/Win64 *-Win64-Shipping.exe or Content/Paks found). Check the game's root folder.",
+        ["error.customConfigNotUe"] = "The selected GameUserSettings.ini does not look like an Unreal Engine config (missing typical sections like [ScalabilityGroups]).",
+        ["error.customConfigMismatch"] = "The config folder does not look like it belongs to the selected game (AppData project name does not match). Verify it's the same game.",
         ["error.applyFailed"] = "Error while applying: {0}",
         ["error.backupFolderMissing"] = "The backup folder does not exist.",
         ["error.backupEmpty"] = "The backup does not contain .ini files to restore.",
@@ -237,8 +265,15 @@ public static class Localization
         ["msg.folderNotFound"] = "Folder does not exist: ",
         ["status.gameConfig"] = "Game: {0} | Config: {1}",
         ["status.noGame"] = "(not selected)",
+        ["status.engineNotUsed"] = "(Engine.ini is not used for this game)",
         ["status.read"] = "State read from config. {0} tweaks detected.",
         ["browse.game"] = "Select the Killing Floor 3 (Nightfall) installation folder",
         ["browse.config"] = "Select the config folder (WindowsClient)",
+        ["browse.game.payday3"] = "Select the PAYDAY 3 installation folder",
+        ["browse.config.payday3"] = "Select the PAYDAY 3 config folder (Windows)",
+        ["browse.game.marvel"] = "Select the Marvel Rivals installation folder",
+        ["browse.game.custom"] = "Select the Unreal Engine 5 game's ROOT folder (the one containing Binaries/Content/Paks).",
+        ["browse.config.custom"] = "Select the game's config folder (where GameUserSettings.ini is, e.g. %LOCALAPPDATA%\\<Game>\\Saved\\Config\\Windows).",
+        ["browse.config.marvel"] = "Select the Marvel Rivals config folder (Windows)",
     };
 }

@@ -1,9 +1,9 @@
-using KF3Optimizer.Models;
+using UE5MultiGameOptimizer.Models;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace KF3Optimizer.Services;
+namespace UE5MultiGameOptimizer.Services;
 
 /// <summary>
 /// Guarda y carga <see cref="AppSettings"/> en LocalAppData para que la configuración
@@ -20,10 +20,24 @@ public sealed class AppSettingsStore
     public string SettingsFilePath { get; }
 
     public AppSettingsStore()
-        : this(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "KF3Optimizer", "settings.json"))
+        : this(ResolveDefaultSettingsPath())
     {
+    }
+
+    private static string ResolveDefaultSettingsPath()
+    {
+        var newPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "UE5MultiGameOptimizer", "settings.json");
+
+        if (File.Exists(newPath)) return newPath;
+
+        // Compatibilidad v1.x: migrar/leer la ruta anterior si existe.
+        var legacyPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "KF3Optimizer", "settings.json");
+
+        return File.Exists(legacyPath) ? legacyPath : newPath;
     }
 
     public AppSettingsStore(string settingsFilePath)

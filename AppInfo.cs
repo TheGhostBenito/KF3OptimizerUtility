@@ -1,7 +1,7 @@
-namespace KF3Optimizer;
+namespace UE5MultiGameOptimizer;
 
 internal static class AppInfo
 {
-    public const string Name = "KF3 Optimizer";
-    public const string Version = "1.0.0";
+    public const string Name = "UE5 Multi-Game Optimizer";
+    public const string Version = "2.0.0";
 }

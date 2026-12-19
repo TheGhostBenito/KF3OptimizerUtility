@@ -1,6 +1,6 @@
-using KF3Optimizer.Services;
+using UE5MultiGameOptimizer.Services;
 
-namespace KF3Optimizer.Models;
+namespace UE5MultiGameOptimizer.Models;
 
 /// <summary>
 /// Preferencias persistentes de la aplicación (idioma y estado por juego).

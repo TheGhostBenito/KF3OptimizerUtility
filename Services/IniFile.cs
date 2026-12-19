@@ -1,6 +1,6 @@
-using System.Text;
+﻿using System.Text;
 
-namespace KF3Optimizer.Services;
+namespace UE5MultiGameOptimizer.Services;
 
 public sealed class IniFile
 {
@@ -17,6 +17,8 @@ public sealed class IniFile
     }
 
     public static IniFile Load(string path) => new IniFile(path);
+
+    public bool SectionExists(string section) => FindSection(section) >= 0;
 
     public string? Get(string section, string key)
     {
