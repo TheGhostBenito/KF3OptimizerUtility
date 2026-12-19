@@ -1,4 +1,4 @@
-namespace KF3Optimizer.Models;
+namespace UE5MultiGameOptimizer.Models;
 
 public enum OptimizationLevel
 {

@@ -1,6 +1,6 @@
-using KF3Optimizer.Models;
+using UE5MultiGameOptimizer.Models;
 
-namespace KF3Optimizer.Games;
+namespace UE5MultiGameOptimizer.Games;
 
 public static class KillingFloor3TweakCatalog
 {

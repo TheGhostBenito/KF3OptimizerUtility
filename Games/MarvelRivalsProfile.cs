@@ -1,7 +1,7 @@
-using KF3Optimizer.Models;
-using KF3Optimizer.Services;
+using UE5MultiGameOptimizer.Models;
+using UE5MultiGameOptimizer.Services;
 
-namespace KF3Optimizer.Games;
+namespace UE5MultiGameOptimizer.Games;
 
 public sealed class MarvelRivalsProfile : IGameProfile
 {

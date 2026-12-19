@@ -1,7 +1,7 @@
 using Microsoft.Win32;
 using System.Text.RegularExpressions;
 
-namespace KF3Optimizer.Services;
+namespace UE5MultiGameOptimizer.Services;
 
 /// <summary>
 /// Localiza bibliotecas de Steam para poder detectar juegos instalados sin rutas fijas.

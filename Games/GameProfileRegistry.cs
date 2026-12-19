@@ -1,4 +1,4 @@
-namespace KF3Optimizer.Games;
+﻿namespace UE5MultiGameOptimizer.Games;
 
 /// <summary>
 /// Registro central de juegos soportados. Añadir un juego = crear su perfil y agregarlo aquí.
@@ -9,7 +9,8 @@ public static class GameProfileRegistry
     {
         new KillingFloor3Profile(),
         new Payday3Profile(),
-        new MarvelRivalsProfile()
+        new MarvelRivalsProfile(),
+        new CustomUe5Profile()
     };
 
     public static IReadOnlyList<IGameProfile> All => Profiles;

@@ -1,6 +1,6 @@
-using KF3Optimizer.Services;
+using UE5MultiGameOptimizer.Services;
 
-namespace KF3Optimizer.Models;
+namespace UE5MultiGameOptimizer.Models;
 
 /// <summary>
 /// Nombres, descripciones y categorías bilingües de los ajustes de los juegos soportados.
@@ -80,7 +80,12 @@ public static class TweakLocalization
         ["eng.r.Shadow.MaxResolution"] = "Resolución máxima de sombras",
         ["eng.r.Shadow.CSM.MaxCascades"] = "Cascadas de sombras (CSM)",
         ["eng.r.Shadow.DistanceScale"] = "Escala distancia sombras",
+        ["eng.r.ShadowQuality"] = "Calidad de sombras (r.ShadowQuality)",
+        ["eng.r.DynamicShadows"] = "Sombras dinámicas (global)",
+        ["eng.r.DistanceFieldShadowing"] = "Sombras por Distance Field",
         ["eng.r.SSR.Quality"] = "SSR (reflejos en pantalla)",
+        ["eng.r.SSR.Temporal"] = "SSR temporal (estabilidad/reflejos)",
+        ["eng.r.Lumen.Reflections.Allow"] = "Reflejos Lumen",
         ["eng.r.AmbientOcclusionLevels"] = "Ambient Occlusion",
         ["eng.r.SSS.Scale"] = "Subsurface Scattering Scale",
         ["eng.r.SSS.SampleSet"] = "SSS Sample Set",
@@ -127,7 +132,12 @@ public static class TweakLocalization
         ["eng.r.Shadow.MaxResolution"] = "Max shadow resolution",
         ["eng.r.Shadow.CSM.MaxCascades"] = "Shadow cascades (CSM)",
         ["eng.r.Shadow.DistanceScale"] = "Shadow distance scale",
+        ["eng.r.ShadowQuality"] = "Shadow quality (r.ShadowQuality)",
+        ["eng.r.DynamicShadows"] = "Dynamic shadows (global)",
+        ["eng.r.DistanceFieldShadowing"] = "Distance Field shadows",
         ["eng.r.SSR.Quality"] = "SSR (screen-space reflections)",
+        ["eng.r.SSR.Temporal"] = "Temporal SSR (stability/reflections)",
+        ["eng.r.Lumen.Reflections.Allow"] = "Lumen reflections",
         ["eng.r.AmbientOcclusionLevels"] = "Ambient Occlusion",
         ["eng.r.SSS.Scale"] = "Subsurface Scattering Scale",
         ["eng.r.SSS.SampleSet"] = "SSS Sample Set",
@@ -174,7 +184,12 @@ public static class TweakLocalization
         ["eng.r.Shadow.MaxResolution"] = "Limita la resolución de sombras (menor = más FPS). (Engine.ini [SystemSettings])",
         ["eng.r.Shadow.CSM.MaxCascades"] = "Menos cascadas = menos costo de sombras lejanas. (Engine.ini [SystemSettings])",
         ["eng.r.Shadow.DistanceScale"] = "Reduce distancia de sombras. Valor bajo mejora FPS. (Engine.ini [SystemSettings])",
+        ["eng.r.ShadowQuality"] = "Calidad global de sombras dinámicas de UE (0 desactiva). Puede eliminar sombras del sol/estructuras, pero también sombras de personajes; el juego puede ignorarlo. (Engine.ini [SystemSettings])",
+        ["eng.r.DynamicShadows"] = "Desactiva TODAS las sombras dinámicas (sol, estructuras y personajes). Máximo ahorro pero cambia mucho la imagen; úsalo solo para pruebas/rendimiento. (Engine.ini [SystemSettings])",
+        ["eng.r.DistanceFieldShadowing"] = "Desactiva sombras de Distance Fields (suele afectar sombras lejanas de estructuras/sol). Puede no tener efecto si el juego no usa Distance Fields. (Engine.ini [SystemSettings])",
         ["eng.r.SSR.Quality"] = "Calidad de reflejos SSR. 0 desactiva. (Engine.ini [SystemSettings])",
+        ["eng.r.SSR.Temporal"] = "Filtro temporal de SSR. Desactivarlo puede reducir/refrescar distinto los reflejos, pero no siempre los elimina por completo. (Engine.ini [SystemSettings])",
+        ["eng.r.Lumen.Reflections.Allow"] = "Desactiva reflejos de Lumen (si el juego usa Lumen). Puede eliminar reflejos en superficies; si Marvel no usa Lumen, no hará nada. (Engine.ini [SystemSettings])",
         ["eng.r.AmbientOcclusionLevels"] = "Niveles de AO. 0 desactiva. (Engine.ini [SystemSettings])",
         ["eng.r.SSS.Scale"] = "Reduce coste de SSS (materiales de piel/cera). 0 desactiva. (Engine.ini [SystemSettings])",
         ["eng.r.SSS.SampleSet"] = "Calidad de muestreo SSS. 0 = bajo. (Engine.ini [SystemSettings])",
@@ -221,7 +236,12 @@ public static class TweakLocalization
         ["eng.r.Shadow.MaxResolution"] = "Caps shadow resolution (lower = more FPS). (Engine.ini [SystemSettings])",
         ["eng.r.Shadow.CSM.MaxCascades"] = "Fewer cascades = less distant-shadow cost. (Engine.ini [SystemSettings])",
         ["eng.r.Shadow.DistanceScale"] = "Reduces shadow distance. Lower improves FPS. (Engine.ini [SystemSettings])",
+        ["eng.r.ShadowQuality"] = "Global UE dynamic shadow quality (0 disables). Can remove sun/structure shadows, but also character shadows; the game may ignore it. (Engine.ini [SystemSettings])",
+        ["eng.r.DynamicShadows"] = "Disables ALL dynamic shadows (sun, structures, and characters). Maximum savings but big visual change; use only for testing/performance. (Engine.ini [SystemSettings])",
+        ["eng.r.DistanceFieldShadowing"] = "Disables Distance Field shadows (often affects distant structure/sun shadows). May have no effect if the game doesn't use Distance Fields. (Engine.ini [SystemSettings])",
         ["eng.r.SSR.Quality"] = "SSR reflection quality. 0 disables. (Engine.ini [SystemSettings])",
+        ["eng.r.SSR.Temporal"] = "SSR temporal filter. Disabling it can reduce/change reflections, but doesn't always remove them completely. (Engine.ini [SystemSettings])",
+        ["eng.r.Lumen.Reflections.Allow"] = "Disables Lumen reflections (if the game uses Lumen). Can remove surface reflections; if Marvel doesn't use Lumen, it does nothing. (Engine.ini [SystemSettings])",
         ["eng.r.AmbientOcclusionLevels"] = "AO levels. 0 disables. (Engine.ini [SystemSettings])",
         ["eng.r.SSS.Scale"] = "Reduces SSS cost (skin/wax materials). 0 disables. (Engine.ini [SystemSettings])",
         ["eng.r.SSS.SampleSet"] = "SSS sample quality. 0 = low. (Engine.ini [SystemSettings])",

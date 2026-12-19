@@ -1,4 +1,4 @@
-namespace KF3Optimizer;
+namespace UE5MultiGameOptimizer;
 
 partial class LanguageSelectForm
 {

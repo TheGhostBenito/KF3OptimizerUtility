@@ -1,6 +1,6 @@
-using KF3Optimizer.Models;
+using UE5MultiGameOptimizer.Models;
 
-namespace KF3Optimizer.Games;
+namespace UE5MultiGameOptimizer.Games;
 
 /// <summary>
 /// Catálogo de PAYDAY 3. Reutiliza los ajustes UE5 comunes y añade las opciones propias

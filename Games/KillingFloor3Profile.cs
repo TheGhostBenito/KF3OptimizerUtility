@@ -1,7 +1,7 @@
-using KF3Optimizer.Models;
-using KF3Optimizer.Services;
+using UE5MultiGameOptimizer.Models;
+using UE5MultiGameOptimizer.Services;
 
-namespace KF3Optimizer.Games;
+namespace UE5MultiGameOptimizer.Games;
 
 public sealed class KillingFloor3Profile : IGameProfile
 {
@@ -21,7 +21,7 @@ public sealed class KillingFloor3Profile : IGameProfile
 
     public string GameFolderBrowseDescriptionKey => "browse.game";
     public string ConfigFolderBrowseDescriptionKey => "browse.config";
-    public string BackupFolderName => "KF3Optimizer_Backups";
+    public string BackupFolderName => "UE5MultiGameOptimizer_Backups";
     public string GameUserSettingsFileName => "GameUserSettings.ini";
     public string EngineIniFileName => "Engine.ini";
     public string NoteKey => "notes.kf3";

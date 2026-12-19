@@ -1,4 +1,4 @@
-namespace KF3Optimizer;
+namespace UE5MultiGameOptimizer;
 
 partial class Form1
 {
@@ -565,7 +565,7 @@ partial class Form1
         MinimumSize = new Size(1100, 720);
         Name = "Form1";
         StartPosition = FormStartPosition.CenterScreen;
-        Text = "KF3 Optimizer - Killing Floor 3";
+        Text = "UE5 Multi-Game Optimizer";
         root.ResumeLayout(false);
         top.ResumeLayout(false);
         top.PerformLayout();

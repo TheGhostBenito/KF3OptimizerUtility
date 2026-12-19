@@ -1,6 +1,6 @@
-using KF3Optimizer.Models;
+using UE5MultiGameOptimizer.Models;
 
-namespace KF3Optimizer.Games;
+namespace UE5MultiGameOptimizer.Games;
 
 /// <summary>
 /// Catálogo de Marvel Rivals. Incluye Engine.ini de forma experimental: el juego puede

@@ -1,9 +1,9 @@
-using KF3Optimizer.Games;
-using KF3Optimizer.Models;
-using KF3Optimizer.Services;
+using UE5MultiGameOptimizer.Games;
+using UE5MultiGameOptimizer.Models;
+using UE5MultiGameOptimizer.Services;
 using System.Diagnostics;
 
-namespace KF3Optimizer;
+namespace UE5MultiGameOptimizer;
 
 public partial class Form1 : Form
 {
@@ -277,6 +277,9 @@ public partial class Form1 : Form
             if (Directory.Exists(configDir))
                 _gameLocator.SetConfigDir(configDir);
 
+            if (_gameProfile.Id == "custom-ue5")
+                WarnIfCustomConfigMismatch();
+
             _lblStatus.Text = string.Format(Localization.Get("status.gameConfig"),
                 _gameLocator.GameDir ?? Localization.Get("status.noGame"),
                 _gameLocator.ConfigDir);
@@ -294,6 +297,31 @@ public partial class Form1 : Form
         }
     }
 
+    /// <summary>
+    /// Aviso orientativo para el perfil custom: el nombre del proyecto en AppData no siempre
+    /// coincide con el nombre comercial del juego. No bloquea la aplicación de tweaks.
+    /// </summary>
+    private void WarnIfCustomConfigMismatch()
+    {
+        try
+        {
+            var gameDir = _txtGameDir.Text.Trim();
+            var configDir = _txtConfigDir.Text.Trim();
+            if (!Directory.Exists(gameDir) || !Directory.Exists(configDir)) return;
+
+            var gameUserSettings = Path.Combine(configDir, _gameProfile.GameUserSettingsFileName);
+            if (!File.Exists(gameUserSettings)) return;
+
+            var (match, reasonKey) = CustomUe5Profile.ConfigLikelyMatchesGame(gameDir, configDir, gameUserSettings);
+            if (!match && reasonKey == "error.customConfigMismatch")
+                Log("[!] " + Localization.Get(reasonKey));
+        }
+        catch
+        {
+            // El aviso es best-effort; no debe impedir usar el perfil.
+        }
+    }
+
     private void DetectGameLocation()
     {
         try
@@ -308,6 +336,21 @@ public partial class Form1 : Form
             else
             {
                 Log(Localization.Get("log.gameDetectNotFound"));
+            }
+
+            // Para perfil custom (o si falta config), intentar detectar config UE5 en LocalAppData.
+            if (string.IsNullOrWhiteSpace(_txtConfigDir.Text.Trim()) || !Directory.Exists(_txtConfigDir.Text.Trim()))
+            {
+                var gameDir = _txtGameDir.Text.Trim();
+                if (!string.IsNullOrWhiteSpace(gameDir) && Directory.Exists(gameDir))
+                {
+                    var detectedConfig = CustomUe5Profile.TryDetectConfigDirectory(gameDir);
+                    if (!string.IsNullOrWhiteSpace(detectedConfig))
+                    {
+                        _txtConfigDir.Text = detectedConfig;
+                        Log(Localization.Get("log.configDetected") + detectedConfig);
+                    }
+                }
             }
 
             InitializeLocation(loadCurrentState: true);
@@ -336,7 +379,21 @@ public partial class Form1 : Form
             _gameLocator.SetGameDir(dialog.SelectedPath);
 
             if (string.IsNullOrWhiteSpace(_txtConfigDir.Text) || !Directory.Exists(_txtConfigDir.Text.Trim()))
+            {
                 _txtConfigDir.Text = _gameProfile.DefaultConfigDirectory;
+
+                // Para perfil custom, intentar auto-detectar la config UE5 en LocalAppData.
+                if ((string.IsNullOrWhiteSpace(_txtConfigDir.Text) || !Directory.Exists(_txtConfigDir.Text.Trim()))
+                    && _gameProfile.Id == "custom-ue5")
+                {
+                    var detectedConfig = CustomUe5Profile.TryDetectConfigDirectory(dialog.SelectedPath);
+                    if (!string.IsNullOrWhiteSpace(detectedConfig))
+                    {
+                        _txtConfigDir.Text = detectedConfig;
+                        Log(Localization.Get("log.configDetected") + detectedConfig);
+                    }
+                }
+            }
 
             if (Directory.Exists(_txtConfigDir.Text.Trim()))
                 _gameLocator.SetConfigDir(_txtConfigDir.Text.Trim());
@@ -368,6 +425,8 @@ public partial class Form1 : Form
         {
             _gameLocator.SetConfigDir(dialog.SelectedPath);
             Log(Localization.Get("log.configSet") + dialog.SelectedPath);
+            if (_gameProfile.Id == "custom-ue5")
+                WarnIfCustomConfigMismatch();
             RefreshBackups();
             PersistSettings();
         }
@@ -434,6 +493,8 @@ public partial class Form1 : Form
         if (tweak.Key == "eng.r.OneFrameThreadLag" || tweak.Key == "eng.r.FinishCurrentFrame") { tweak.Enabled = false; tweak.Level = OptimizationLevel.Off; return; }
         if (tweak.Key == "eng.r.Streaming.PoolSize") { tweak.Enabled = true; tweak.Level = OptimizationLevel.Balanced; return; }
         if (tweak.Key == "eng.r.Streaming.MipBias") { tweak.Enabled = false; tweak.Level = OptimizationLevel.Off; return; }
+        // Nuclear shadow toggles: only manual (they remove all dynamic/character shadows and may look broken).
+        if (tweak.Key == "eng.r.DynamicShadows" || tweak.Key == "eng.r.ShadowQuality") { tweak.Enabled = false; tweak.Level = OptimizationLevel.Off; return; }
 
         tweak.Enabled = tweak.EnabledByDefault || tweak.Category.Contains("Post-proceso") || tweak.Category.Contains("Sombras") || tweak.Category.Contains("Reflejos") || tweak.Category.Contains("Efectos") || tweak.Category.Contains("Streaming");
         tweak.Level = tweak.SupportsLevels ? OptimizationLevel.Ultra : tweak.Level;
@@ -453,6 +514,8 @@ public partial class Form1 : Form
             return;
         }
         if (tweak.Category.Contains("Streaming")) { tweak.Enabled = true; tweak.Level = OptimizationLevel.Balanced; return; }
+        // Nuclear/experimental shadow toggles: never auto-enable on Balanced.
+        if (tweak.Key == "eng.r.DynamicShadows" || tweak.Key == "eng.r.ShadowQuality") { tweak.Enabled = false; tweak.Level = OptimizationLevel.Off; return; }
 
         tweak.Enabled = true;
         tweak.Level = tweak.SupportsLevels ? OptimizationLevel.Balanced : tweak.Level;

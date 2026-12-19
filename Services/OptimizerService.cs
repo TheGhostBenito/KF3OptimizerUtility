@@ -1,7 +1,7 @@
-using KF3Optimizer.Games;
-using KF3Optimizer.Models;
+using UE5MultiGameOptimizer.Games;
+using UE5MultiGameOptimizer.Models;
 
-namespace KF3Optimizer.Services;
+namespace UE5MultiGameOptimizer.Services;
 
 /// <summary>
 /// Resuelve y valida las rutas de un juego concreto usando su perfil.

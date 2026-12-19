@@ -1,7 +1,7 @@
-using KF3Optimizer.Games;
-using KF3Optimizer.Services;
+using UE5MultiGameOptimizer.Games;
+using UE5MultiGameOptimizer.Services;
 
-namespace KF3Optimizer;
+namespace UE5MultiGameOptimizer;
 
 static class Program
 {

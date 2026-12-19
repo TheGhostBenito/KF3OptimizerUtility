@@ -1,7 +1,7 @@
-using KF3Optimizer.Models;
+using UE5MultiGameOptimizer.Models;
 using System.Globalization;
 
-namespace KF3Optimizer.Games;
+namespace UE5MultiGameOptimizer.Games;
 
 /// <summary>
 /// Fábrica común de ajustes UE4/UE5. Killing Floor 3, PAYDAY 3 y Marvel Rivals comparten
@@ -102,6 +102,14 @@ public static class Ue5TweakFactory
                     { OptimizationLevel.Off, "1.0" }, { OptimizationLevel.Conservative, "0.85" }, { OptimizationLevel.Balanced, "0.7" },
                     { OptimizationLevel.Aggressive, "0.6" }, { OptimizationLevel.Ultra, "0.5" }
                 }, showValueInLevel: true, valueUnit: "x", valueDisplay: TrimNumeric),
+            EngineSetting("r.ShadowQuality", "Sombras", "0", "5", false, OptimizationLevel.Ultra,
+                levels: new Dictionary<OptimizationLevel, string>
+                {
+                    { OptimizationLevel.Off, "5" }, { OptimizationLevel.Conservative, "3" }, { OptimizationLevel.Balanced, "2" },
+                    { OptimizationLevel.Aggressive, "1" }, { OptimizationLevel.Ultra, "0" }
+                }),
+            EngineSetting("r.DynamicShadows", "Sombras", "0", "1", false, OptimizationLevel.Ultra),
+            EngineSetting("r.DistanceFieldShadowing", "Sombras", "0", "1", false, OptimizationLevel.Ultra),
 
             EngineSetting("r.SSR.Quality", "Reflejos/GI", "0", "3", true, OptimizationLevel.Ultra,
                 levels: new Dictionary<OptimizationLevel, string>
@@ -109,12 +117,14 @@ public static class Ue5TweakFactory
                     { OptimizationLevel.Off, "3" }, { OptimizationLevel.Conservative, "2" }, { OptimizationLevel.Balanced, "1" },
                     { OptimizationLevel.Aggressive, "0" }, { OptimizationLevel.Ultra, "0" }
                 }),
+            EngineSetting("r.SSR.Temporal", "Reflejos/GI", "0", "1", false, OptimizationLevel.Ultra),
             EngineSetting("r.AmbientOcclusionLevels", "Reflejos/GI", "0", "3", true, OptimizationLevel.Ultra,
                 levels: new Dictionary<OptimizationLevel, string>
                 {
                     { OptimizationLevel.Off, "3" }, { OptimizationLevel.Conservative, "2" }, { OptimizationLevel.Balanced, "1" },
                     { OptimizationLevel.Aggressive, "0" }, { OptimizationLevel.Ultra, "0" }
                 }),
+            EngineSetting("r.Lumen.Reflections.Allow", "Reflejos/GI", "0", "1", false, OptimizationLevel.Ultra),
             EngineSetting("r.SSS.Scale", "Calidad", "0", "1", false, OptimizationLevel.Balanced,
                 levels: new Dictionary<OptimizationLevel, string>
                 {

@@ -1,4 +1,4 @@
-# KF3 Optimizer
+# UE5 Multi-Game Optimizer
 
 ---
 
@@ -6,7 +6,7 @@
 
 ### Descripción
 
-Herramienta para **Killing Floor 3**, **PAYDAY 3** y **Marvel Rivals** (Unreal Engine 5) que modifica exclusivamente los archivos de configuración `.ini` del usuario para mejorar los FPS y reducir los tirones (stutter), sin tocar ejecutables ni archivos del juego.
+Herramienta para **Killing Floor 3**, **PAYDAY 3**, **Marvel Rivals** y **cualquier otro juego UE5** (perfil Custom) que modifica exclusivamente los archivos de configuración `.ini` del usuario para mejorar los FPS y reducir los tirones (stutter), sin tocar ejecutables ni archivos del juego.
 
 ### Juegos soportados y expansión (UE5)
 
@@ -15,6 +15,7 @@ La aplicación incluye un **selector de juego** y un perfil independiente para c
 - **Killing Floor 3** (Nightfall): `GameUserSettings.ini` + `Engine.ini` (se marca como Solo lectura).
 - **PAYDAY 3**: `GameUserSettings.ini` + `Engine.ini` (se marca como Solo lectura).
 - **Marvel Rivals**: `GameUserSettings.ini` + `Engine.ini` (**experimental**: el juego puede ignorarlo o reescribirlo).
+- **Custom UE5 Game (experimental)**: perfil genérico para cualquier otro juego Unreal Engine 5. El usuario elige la carpeta del juego y la carpeta de config; el programa aplica solo ajustes UE5 comunes/seguros, comprueba que `GameUserSettings.ini` parezca de Unreal Engine y avisa (sin bloquear) si el nombre de la config no parece corresponder al juego.
 
 Cada juego se define con un perfil (`IGameProfile`) que aporta rutas, validación, detección, catálogo y política de `Engine.ini`:
 
@@ -25,17 +26,19 @@ Cada juego se define con un perfil (`IGameProfile`) que aporta rutas, validació
 
 ### Uso
 
-1. Ejecutar `KF3Optimizer.exe` (o abrir la solución en Visual Studio).
+1. Ejecutar `UE5MultiGameOptimizer.exe` (o abrir la solución en Visual Studio).
 2. Seleccionar el idioma al inicio (cambiable posteriormente desde la aplicación).
-3. Elegir el juego en el selector **Juego:** (Killing Floor 3, PAYDAY 3 o Marvel Rivals).
+3. Elegir el juego en el selector **Juego:** (Killing Floor 3, PAYDAY 3, Marvel Rivals o Custom UE5 Game).
 4. En el primer arranque de cada juego la carpeta aparece **vacía**: usa **Examinar...** para elegirla o **Detectar** para buscarla en las bibliotecas de Steam.
    - Killing Floor 3: `…\steamapps\common\Nightfall`
    - PAYDAY 3: `…\steamapps\common\PAYDAY3`
    - Marvel Rivals: `…\steamapps\common\MarvelRivals`
+   - Custom UE5 Game: sin ruta fija; usa **Examinar...** para elegir la raíz del juego. **Detectar** intenta encontrar la config en `%LOCALAPPDATA%`.
 5. Verificar la carpeta de configuración (por defecto, la de ese juego):
    - Killing Floor 3: `%LOCALAPPDATA%\Nightfall\Saved\Config\WindowsClient`
    - PAYDAY 3: `%LOCALAPPDATA%\PAYDAY3\Saved\Config\Windows`
    - Marvel Rivals: `%LOCALAPPDATA%\Marvel\Saved\Config\Windows`
+   - Custom UE5 Game: la carpeta que elijas (debe contener `GameUserSettings.ini`).
 6. Seleccionar un preset o ajustar los parámetros manualmente.
 7. Marcar/desmarcar **Aplicar** por ajuste y hacer doble clic en una fila para cambiar el nivel.
 8. Pulsar **Aplicar cambios seleccionados** (con el juego cerrado). Se crea una copia de seguridad automáticamente.
@@ -45,9 +48,20 @@ Cada juego se define con un perfil (`IGameProfile`) que aporta rutas, validació
 - La carpeta del juego **no tiene ruta fija** de fábrica: en el primer arranque de cada juego está vacía y la eliges con **Examinar...** o **Detectar**.
 - **Detectar** localiza la instalación en las bibliotecas de Steam, incluidas las de otras unidades.
 - La carpeta de configuración propone por defecto la ruta de ese juego (ver tabla en **Uso**).
-- Las preferencias se guardan por juego en `%LOCALAPPDATA%\KF3Optimizer\settings.json`: rutas, estado y nivel de cada ajuste, preset elegido, casilla de backup, idioma y último juego abierto.
+- Las preferencias se guardan por juego en `%LOCALAPPDATA%\UE5MultiGameOptimizer\settings.json`: rutas, estado y nivel de cada ajuste, preset elegido, casilla de backup, idioma y último juego abierto.
 - Al cambiar de juego **no se pierde nada**: cada juego conserva sus propias rutas, selección de ajustes y preset.
+- En **Custom UE5 Game**, el juego y la config se eligen manualmente; al usar **Detectar** o **Examinar...** la app intenta encontrar también la carpeta de config UE5 en `%LOCALAPPDATA%`.
 - En **Marvel Rivals**, `Engine.ini` es experimental: el juego puede ignorarlo o reescribirlo. Si no notas cambios, vuelve a aplicar o prueba solo `GameUserSettings.ini`.
+
+### Perfil Custom UE5 (cualquier otro juego UE5)
+
+No hace falta programar un perfil nuevo: selecciona **Custom UE5 Game** en el selector y elige las rutas.
+
+- **Carpeta del juego:** raíz del juego; se acepta cualquier carpeta existente porque los títulos UE5 no siguen todos la misma estructura (`Binaries/Win64`, `Content/Paks`, etc.).
+- **Carpeta de config:** la que contiene `GameUserSettings.ini` (normalmente `%LOCALAPPDATA%\<Proyecto>\Saved\Config\Windows*`). Si falta, **Detectar** busca candidatos UE5 en `%LOCALAPPDATA%`.
+- **Validación:** el requisito real es que `GameUserSettings.ini` tenga secciones típicas de Unreal (`[ScalabilityGroups]` o `[/Script/Engine.GameUserSettings]`). Un config que no parezca UE5 bloquea la aplicación.
+- **Aviso orientativo:** si el nombre del proyecto en AppData no coincide con el juego, se muestra un aviso en el log, pero no se bloquea. Comprueba tú que la config pertenece al mismo juego antes de aplicar.
+- **Ajustes:** usa el catálogo UE5 común (escalabilidad + `Engine.ini` seguro), sin claves propietarias de KF3/PAYDAY 3/Marvel Rivals. `Engine.ini` se marca como solo lectura tras aplicar.
 
 ### Seguridad
 
@@ -55,6 +69,7 @@ Solo se modifican archivos de configuración del usuario. No se modifican archiv
 
 - **Killing Floor 3** y **PAYDAY 3**: `GameUserSettings.ini` y `Engine.ini`.
 - **Marvel Rivals**: `GameUserSettings.ini` y `Engine.ini` (experimental).
+- **Custom UE5 Game**: `GameUserSettings.ini` y `Engine.ini` (perfil genérico; revisa los avisos del log).
 
 ### Niveles
 
@@ -130,7 +145,7 @@ PAYDAY 3 no recibe los ajustes equivalentes de `Engine.ini` (`r.MotionBlurQualit
 
 Marvel Rivals: `Engine.ini` está habilitado de forma **experimental**. El juego puede ignorarlo, bloquearlo o reescribirlo al cambiar opciones o por sincronización en la nube; si eso pasa, vuelve a aplicar o deja desmarcados los ajustes de `Engine.ini`.
 
-Las secciones de `Engine.ini` que aparecen a continuación se aplican a **Killing Floor 3, PAYDAY 3 y Marvel Rivals** (en Marvel, de forma experimental).
+Las secciones de `Engine.ini` que aparecen a continuación se aplican a **Killing Floor 3, PAYDAY 3, Marvel Rivals y Custom UE5 Game** (en Marvel Rivals y Custom, de forma experimental).
 
 #### Post-proceso — `Engine.ini` `[SystemSettings]`
 
@@ -194,7 +209,7 @@ Las secciones de `Engine.ini` que aparecen a continuación se aplican a **Killin
 - **Conservador:** solo cambios de stutter y post-procesado molestos.
 - **Restaurar valores seguros:** aplica valores de reversión (Off) a los ajustes seleccionados.
 
-Los presets son comunes a los tres juegos. En Marvel Rivals, la resolución interna (`ScreenPercentage`) solo cambia si eliges explícitamente ese ajuste; el preset de rendimiento máximo lo deja sin tocar.
+Los presets son comunes a los cuatro perfiles. En Marvel Rivals, la resolución interna (`ScreenPercentage`) solo cambia si eliges explícitamente ese ajuste; el preset de rendimiento máximo lo deja sin tocar.
 
 ### Engine.ini
 
@@ -215,6 +230,8 @@ En **Killing Floor 3** y **PAYDAY 3**, la aplicación marca `Engine.ini` como **
 | `Games/Payday3TweakCatalog.cs` | Catálogo de PAYDAY 3 (incluye ajustes propios de Starbreeze). |
 | `Games/MarvelRivalsProfile.cs` | Perfil de Marvel Rivals: carpeta, config y requisitos. |
 | `Games/MarvelRivalsTweakCatalog.cs` | Catálogo de Marvel Rivals (incluye `Engine.ini` experimental). |
+| `Games/CustomUe5Profile.cs` | Perfil genérico: rutas elegidas por el usuario, validación de config UE5 y detección en LocalAppData. |
+| `Games/CustomUe5TweakCatalog.cs` | Catálogo UE5 común para juegos personalizados. |
 | `Services/OptimizerService.cs` | `GameLocator` + `OptimizerService` guiados por el perfil: rutas, backups, aplicar/restaurar. |
 | `Services/AppSettingsStore.cs` | Persistencia JSON por juego en LocalAppData. |
 | `Services/SteamLibraryLocator.cs` | Detección de instalaciones en bibliotecas de Steam. |
@@ -230,13 +247,15 @@ En **Killing Floor 3** y **PAYDAY 3**, la aplicación marca `Engine.ini` como **
 
 No hace falta tocar la interfaz ni la lógica de aplicación, backups o restauración.
 
+Si solo quieres optimizar **otro juego UE5 sin programar nada**, elige el perfil **Custom UE5 Game**: ya usa rutas propias y el catálogo UE5 común.
+
 ---
 
 ## English
 
 ### Description
 
-Tool for **Killing Floor 3**, **PAYDAY 3** and **Marvel Rivals** (Unreal Engine 5) that modifies only user `.ini` configuration files to improve FPS and reduce stutter, without touching game executables or assets.
+Tool for **Killing Floor 3**, **PAYDAY 3**, **Marvel Rivals** and **any other UE5 game** (Custom profile) that modifies only user `.ini` configuration files to improve FPS and reduce stutter, without touching game executables or assets.
 
 ### Supported games and expansion (UE5)
 
@@ -245,6 +264,7 @@ The app includes a **game selector** and an independent profile for each title:
 - **Killing Floor 3** (Nightfall): `GameUserSettings.ini` + `Engine.ini` (marked Read-only).
 - **PAYDAY 3**: `GameUserSettings.ini` + `Engine.ini` (marked Read-only).
 - **Marvel Rivals**: `GameUserSettings.ini` + `Engine.ini` (**experimental**: the game may ignore or rewrite it).
+- **Custom UE5 Game (experimental)**: generic profile for any other Unreal Engine 5 game. You pick the game folder and config folder; the app applies only common/safe UE5 tweaks, checks that `GameUserSettings.ini` looks like an Unreal config and warns (without blocking) if the config name does not seem to match the game.
 
 Each game is defined by an `IGameProfile` profile that provides its paths, validation, detection, catalog and `Engine.ini` policy:
 
@@ -255,17 +275,19 @@ Each game is defined by an `IGameProfile` profile that provides its paths, valid
 
 ### How to use
 
-1. Open `KF3Optimizer.exe` (or the solution in Visual Studio).
+1. Open `UE5MultiGameOptimizer.exe` (or the solution in Visual Studio).
 2. Select the language at startup (changeable later from the app).
-3. Choose the game in the **Game:** selector (Killing Floor 3, PAYDAY 3 or Marvel Rivals).
+3. Choose the game in the **Game:** selector (Killing Floor 3, PAYDAY 3, Marvel Rivals or Custom UE5 Game).
 4. On each game's first launch the folder is **empty**: use **Browse...** to pick it or **Detect** to search your Steam libraries.
    - Killing Floor 3: `…\steamapps\common\Nightfall`
    - PAYDAY 3: `…\steamapps\common\PAYDAY3`
    - Marvel Rivals: `…\steamapps\common\MarvelRivals`
+   - Custom UE5 Game: no fixed path; use **Browse...** to pick the game root. **Detect** tries to find the UE5 config in `%LOCALAPPDATA%`.
 5. Check the config folder (defaults per game):
    - Killing Floor 3: `%LOCALAPPDATA%\Nightfall\Saved\Config\WindowsClient`
    - PAYDAY 3: `%LOCALAPPDATA%\PAYDAY3\Saved\Config\Windows`
    - Marvel Rivals: `%LOCALAPPDATA%\Marvel\Saved\Config\Windows`
+   - Custom UE5 Game: the folder you choose (it must contain `GameUserSettings.ini`).
 6. Choose a preset or tweak manually.
 7. Check/uncheck **Apply** per tweak and **double-click** a row to change its level.
 8. Click **Apply selected changes** (with the game closed). An automatic backup is created.
@@ -275,9 +297,20 @@ Each game is defined by an `IGameProfile` profile that provides its paths, valid
 - The game folder has **no hardcoded path**: on each game's first launch it starts empty and you choose it with **Browse...** or **Detect**.
 - **Detect** finds the installation in Steam libraries, including those on other drives.
 - The config folder defaults to that game's path (see the table under **How to use**).
-- Preferences are stored per game in `%LOCALAPPDATA%\KF3Optimizer\settings.json`: paths, each tweak's state and level, selected preset, backup checkbox, language and last opened game.
+- Preferences are stored per game in `%LOCALAPPDATA%\UE5MultiGameOptimizer\settings.json`: paths, each tweak's state and level, selected preset, backup checkbox, language and last opened game.
 - Switching games **loses nothing**: every game keeps its own paths, tweak selection and preset.
+- In **Custom UE5 Game**, you choose the game and config folders; **Detect**/**Browse...** also tries to locate the UE5 config folder in `%LOCALAPPDATA%`.
 - For **Marvel Rivals**, `Engine.ini` is experimental: the game may ignore or rewrite it. If you don't see changes, reapply or try using only `GameUserSettings.ini` tweaks.
+
+### Custom UE5 profile (any other UE5 game)
+
+No new profile needs to be coded: select **Custom UE5 Game** in the game selector and choose the paths.
+
+- **Game folder:** the game root; any existing folder is accepted because UE5 titles do not all follow the same layout (`Binaries/Win64`, `Content/Paks`, etc.).
+- **Config folder:** the one containing `GameUserSettings.ini` (usually `%LOCALAPPDATA%\<Project>\Saved\Config\Windows*`). If missing, **Detect** looks for UE5 candidates in `%LOCALAPPDATA%`.
+- **Validation:** the real requirement is that `GameUserSettings.ini` has typical Unreal sections (`[ScalabilityGroups]` or `[/Script/Engine.GameUserSettings]`). A config that does not look like UE5 blocks applying.
+- **Advisory warning:** if the AppData project name does not match the game, a warning is logged but applying is not blocked. Check that the config belongs to the same game before applying.
+- **Tweaks:** uses the shared UE5 catalog (scalability + safe `Engine.ini`), with no KF3/PAYDAY 3/Marvel Rivals proprietary keys. `Engine.ini` is set read-only after apply.
 
 ### Safety
 
@@ -285,6 +318,7 @@ It only modifies user configuration files. It does NOT modify `.exe`, `.pak` fil
 
 - **Killing Floor 3** and **PAYDAY 3**: `GameUserSettings.ini` and `Engine.ini`.
 - **Marvel Rivals**: `GameUserSettings.ini` and `Engine.ini` (experimental).
+- **Custom UE5 Game**: `GameUserSettings.ini` and `Engine.ini` (generic profile; check the log warnings).
 
 ### Levels
 
@@ -360,7 +394,7 @@ PAYDAY 3 does not get the equivalent `Engine.ini` tweaks (`r.MotionBlurQuality`,
 
 Marvel Rivals: `Engine.ini` is enabled as **experimental**. The game may ignore, block, or rewrite it when changing options or through cloud sync; if that happens, reapply or leave `Engine.ini` tweaks unchecked.
 
-The `Engine.ini` sections below apply to **Killing Floor 3, PAYDAY 3 and Marvel Rivals** (experimental for Marvel).
+The `Engine.ini` sections below apply to **Killing Floor 3, PAYDAY 3, Marvel Rivals and Custom UE5 Game** (experimental for Marvel Rivals and Custom).
 
 #### Post-processing — `Engine.ini` `[SystemSettings]`
 
@@ -424,7 +458,7 @@ The `Engine.ini` sections below apply to **Killing Floor 3, PAYDAY 3 and Marvel 
 - **Conservative:** only stutter and annoying post-process changes.
 - **Restore safe values:** applies revert (Off) values to the selected tweaks.
 
-Presets are shared by all three games. In Marvel Rivals, internal resolution (`ScreenPercentage`) only changes if you explicitly select that tweak; the max-performance preset leaves it untouched.
+Presets are shared by all four profiles. In Marvel Rivals, internal resolution (`ScreenPercentage`) only changes if you explicitly select that tweak; the max-performance preset leaves it untouched.
 
 ### Engine.ini note
 
@@ -445,6 +479,8 @@ In **Killing Floor 3** and **PAYDAY 3**, the app sets `Engine.ini` to **Read-onl
 | `Games/Payday3TweakCatalog.cs` | PAYDAY 3 catalog (includes Starbreeze-specific settings). |
 | `Games/MarvelRivalsProfile.cs` | Marvel Rivals profile: folder, config and requirements. |
 | `Games/MarvelRivalsTweakCatalog.cs` | Marvel Rivals catalog (includes experimental `Engine.ini`). |
+| `Games/CustomUe5Profile.cs` | Generic profile: user-chosen paths, UE5 config validation and LocalAppData detection. |
+| `Games/CustomUe5TweakCatalog.cs` | Shared UE5 catalog for custom games. |
 | `Services/OptimizerService.cs` | `GameLocator` + `OptimizerService` driven by the profile: paths, backups, apply/restore. |
 | `Services/AppSettingsStore.cs` | Per-game JSON persistence in LocalAppData. |
 | `Services/SteamLibraryLocator.cs` | Detects installations in Steam libraries. |
@@ -460,16 +496,18 @@ In **Killing Floor 3** and **PAYDAY 3**, the app sets `Engine.ini` to **Read-onl
 
 The UI and the apply/backup/restore logic do not need to be changed.
 
+If you just want to optimize **another UE5 game without coding**, select the **Custom UE5 Game** profile: it already uses your own paths and the shared UE5 catalog.
+
 ---
 
 ## Build / Compilar
 
 ```powershell
-dotnet build "KF3Optimizer/KF3Optimizer.sln" -c Release
+dotnet build "UE5MultiGameOptimizer/UE5MultiGameOptimizer.sln" -c Release
 ```
 
 Single-file EXE:
 
 ```powershell
-dotnet publish "KF3Optimizer/KF3Optimizer.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o ".\publish"
+dotnet publish "UE5MultiGameOptimizer/UE5MultiGameOptimizer.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o ".\publish"
 ```
